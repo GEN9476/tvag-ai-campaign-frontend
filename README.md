@@ -1,20 +1,40 @@
-# AI Sales Call Evaluator Frontend
+# TVAG AI Campaign Frontend
 
-This is the admin dashboard frontend for the AI Sales Call Evaluator platform. It allows admins to manage, review, and analyze sales calls, closers, business rules, and more. The dashboard is built with React, TypeScript, Tailwind CSS, and uses a modern, responsive UI.
+This is the admin dashboard frontend for the TVAG AI Campaign platform. It enables agencies, agency users, and client users to manage agencies, clients, ICPs, campaigns, leads, campaign leads, and activity logs. The dashboard is built with React, TypeScript, Tailwind CSS, and features a modern, responsive UI.
 
-## Features
+## User Roles & Features
 
-- **Dashboard**: View key metrics, team insights, and trends
-- **Calls Management**:
-  - List, filter, and sort calls by any column
-  - Mark calls as read/unread
-  - View call details and analysis
-  - Add new calls manually (triggers Make.com workflow)
-  - Delete calls with confirmation and notifications
-  - Status badges for new, pending, and read calls
-- **Unread Calls**: Real-time unread count and badges
-- **Business Rules**: List, add, edit, delete, and search business rules
-- **Closers & Leaderboard**: Manage closers and view leaderboard
+### 1. Admin (Agency Owner)
+- **Dashboard**: View agency-wide metrics and insights
+- **Settings**: Manage agency settings
+- **Agencies**: List, view details, create, and edit agencies
+- **Users**: List users, invite new users, and edit user roles
+- **Clients**: List, view details, create, and edit clients
+- **ICPs**: List, view details, create, and edit Ideal Customer Profiles (per client)
+- **Campaigns**: List, view details, create, and edit campaigns (with agency/client filters)
+- **Leads**: List, view details, import via CSV, and deduplicate leads
+- **Campaign Leads**: Assign, bulk assign, and update status of leads for campaigns
+- **Activity Logs**: List activity logs (filter by user/client), create manual logs
+
+### 2. Agency User
+- **Dashboard**: View agency-specific metrics
+- **Clients**: List, view details, create, and edit clients (within agency)
+- **ICPs**: List, view details, create, and edit ICPs (within agency’s clients)
+- **Campaigns**: List, view details, create, and edit campaigns
+- **Leads**: List, view details, import via CSV
+- **Campaign Leads**: Assign and update status of campaign leads
+- **Activity Logs**: List activity logs (agency scope)
+
+### 3. Client User
+- **Dashboard**: View client-specific metrics
+- **Campaigns**: List and view details of campaigns (own client)
+- **Leads**: List and view details of leads (own client)
+- **Campaign Leads**: List and view status of campaign leads (own client)
+- **ICPs**: List and view details of ICPs (own client)
+- **Activity Logs**: List activity logs (own client)
+
+## General Features
+
 - **Authentication**: Login, route protection, and user session persistence
 - **Responsive Design**: Works on desktop and mobile, with dark mode support
 - **Notifications**: Toast notifications for actions and errors
@@ -29,7 +49,7 @@ This is the admin dashboard frontend for the AI Sales Call Evaluator platform. I
 1. Clone the repository:
    ```bash
    git clone <repo-url>
-   cd ai-sales-call-evaluator-frontend
+   cd tvag-ai-campaign-frontend
    ```
 2. Install dependencies:
    ```bash
@@ -45,8 +65,7 @@ Create a `.env` file in the project root with the following:
 VITE_API_BASE_URL=
 VITE_MAKE_WEBHOOK_URL=
 ```
-- Replace the webhook URL with your Make.com scenario webhook if different.
-- Add any other environment variables as needed for your backend API endpoints.
+- Set the API base URL and Make.com webhook URL as needed.
 
 ### Running the App
 ```bash
@@ -56,17 +75,8 @@ yarn dev
 ```
 The app will be available at `http://localhost:5173` (or as specified by Vite).
 
-## Usage Notes
-- **Add New Call**: Use the "Add New Call" button to manually submit a call. This triggers the Make.com workflow and auto-refreshes the call list.
-- **Status Badges**:
-  - **NEW**: Analyzed but unread calls
-  - **PENDING**: Calls not yet analyzed
-  - No badge: Analyzed and read
-- **Delete Call**: Use the trash icon in the Actions column. Confirm in the modal to delete.
-- **Notifications**: Success and error toasts appear in the top-right corner.
-
 ## Project Structure
-- `src/features/` — Main feature pages (calls, dashboard, closers, business rules, etc.)
+- `src/features/` — Main feature pages (agencies, clients, campaigns, leads, etc.)
 - `src/api/` — API integration modules
 - `src/components/` — Reusable UI components
 - `src/types/` — TypeScript types
@@ -82,4 +92,4 @@ The app will be available at `http://localhost:5173` (or as specified by Vite).
 Pull requests and issues are welcome! Please open an issue to discuss major changes first.
 
 ## License
-[MIT](LICENSE) 
+[MIT](LICENSE)
