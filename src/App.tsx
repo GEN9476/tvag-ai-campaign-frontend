@@ -3,6 +3,12 @@ import AppLayout from './components/AppLayout';
 import Login from './pages/auth/Login';
 import Register from './pages/auth/Register';
 import Dashboard from './pages/dashboard/dashboard';
+import ClientList from './pages/clients/ClientList';
+import ClientForm from './pages/clients/ClientForm';
+import ClientDetails from './pages/clients/ClientDetails';
+import ICPList from './pages/icps/ICPList';
+import ICPGeneration from './pages/icps/ICPGeneration';
+import ICPReview from './pages/icps/ICPReview';
 
 function App() {
   return (
@@ -10,10 +16,55 @@ function App() {
       <Routes>
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
-        <Route path="/" element={<Navigate to="/login" replace />} />
+        <Route path="/" element={<Navigate to="/dashboard" replace />} />
         <Route path="/dashboard" element={
           <AppLayout>
             <Dashboard />
+          </AppLayout>
+        } />
+        <Route path="/clients" element={
+          <AppLayout>
+            <ClientList />
+          </AppLayout>
+        } />
+        <Route path="/clients/new" element={
+          <AppLayout>
+            <ClientForm />
+          </AppLayout>
+        } />
+        <Route path="/clients/:id" element={
+          <AppLayout>
+            <ClientDetails />
+          </AppLayout>
+        } />
+        <Route path="/clients/:id/edit" element={
+          <AppLayout>
+            <ClientForm />
+          </AppLayout>
+        } />
+        <Route path="/clients/:clientId/icps" element={
+          <AppLayout>
+            <ICPList />
+          </AppLayout>
+        } />
+        <Route path="/clients/:clientId/icps/generate" element={
+          <AppLayout>
+            <ICPGeneration />
+          </AppLayout>
+        } />
+        <Route path="/clients/:clientId/icps/:icpId" element={
+          <AppLayout>
+            <ICPReview />
+          </AppLayout>
+        } />
+        <Route path="/clients/:clientId/icps/:icpId/edit" element={
+          <AppLayout>
+            <ICPReview />
+          </AppLayout>
+        } />
+        <Route path="/clients/:clientId/icps/review" element={
+          <AppLayout>
+            <ICPReview />
           </AppLayout>
         } />
       </Routes>

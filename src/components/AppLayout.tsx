@@ -20,12 +20,17 @@ const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
 
   const navigation = [
     { name: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
-    { name: 'Clients', href: '/', icon: Users },
+    { name: 'Clients', href: '/clients', icon: Users },
     { name: 'Campaigns', href: '/', icon: Megaphone },
     { name: 'Settings', href: '/', icon: Settings },
   ];
 
-  const isActive = (href: string) => location.pathname === href;
+  const isActive = (href: string) => {
+    if (href === '/clients') {
+      return location.pathname.startsWith('/clients');
+    }
+    return location.pathname === href;
+  };
 
   return (
     <div className="min-h-screen bg-gray-50 flex">
@@ -73,7 +78,6 @@ const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
         </nav>
       </div>
       <div className="w-full">
-        {/* Topbar */}
         <div className="sticky top-0 z-40 bg-white border-b border-gray-200">
           <div className="flex items-center justify-between h-16 px-4 sm:px-6 lg:px-8">
             <button
@@ -93,8 +97,6 @@ const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
             </div>
           </div>
         </div>
-
-        {/* Page content */}
         <main className="flex-1">
           <div className="py-6">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

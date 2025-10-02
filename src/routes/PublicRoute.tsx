@@ -8,8 +8,6 @@ export default function PublicRoute() {
   if (isLoading) {
     return <LoadingSpinner label="Checking authentication..." />;
   }
-
-  // If user is authenticated, redirect to dashboard
   if (isAuthenticated) {
     return <Navigate to="/" replace />;
   }

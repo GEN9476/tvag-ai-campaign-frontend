@@ -71,7 +71,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     //   setToken(response.data.access_token);
     //   setUser(userData);
       toast.success('Login successful!');
-    } catch (error: any) {
+    } catch (error: any) { 
       setToken(null);
       setUser(null);
       toast.error('Invalid email or password');
