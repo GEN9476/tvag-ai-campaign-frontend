@@ -1,7 +1,7 @@
 import axios from 'axios';
-import type { ICP, CreateICPRequest, UpdateICPRequest, ICPGenerationRequest } from '../types/icp';
+import type { ICP, CreateICPRequest, UpdateICPRequest } from '../types/icp';
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api';
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000/api';
 
 const icpApi = axios.create({
   baseURL: `${API_BASE_URL}/icps`,
@@ -10,7 +10,6 @@ const icpApi = axios.create({
   },
 });
 
-// Add auth token to requests
 icpApi.interceptors.request.use((config) => {
   const token = localStorage.getItem('jwt');
   if (token) {
@@ -20,49 +19,35 @@ icpApi.interceptors.request.use((config) => {
 });
 
 export const icpService = {
-  async getICPsByClient(clientId: string): Promise<ICP[]> {
-    const response = await icpApi.get(`/client/${clientId}`);
-    return response.data;
+  async getICPs(clientId?: number, agencyId?: number): Promise<ICP[]> {
+    const params = new URLSearchParams();
+    if (clientId) params.append('clientId', clientId.toString());
+    if (agencyId) params.append('agencyId', agencyId.toString());
+    
+    const response = await icpApi.get(`/?${params.toString()}`);
+    return response.data.items;
+  },
+  async getICPsByClient(clientId: number): Promise<ICP[]> {
+    const response = await icpApi.get(`/?clientId=${clientId}`);
+    return response.data.items;
   },
 
-  async getICP(id: string): Promise<ICP> {
+  async getICP(id: number): Promise<ICP> {
     const response = await icpApi.get(`/${id}`);
-    return response.data;
-  },
-
-  async generateICPs(request: ICPGenerationRequest): Promise<ICP[]> {
-    const response = await icpApi.post('/generate', request);
-    return response.data;
+    return response.data.icp;
   },
 
   async createICP(icpData: CreateICPRequest): Promise<ICP> {
     const response = await icpApi.post('/', icpData);
-    return response.data;
+    return response.data.icp;
   },
 
-  async updateICP(id: string, icpData: UpdateICPRequest): Promise<ICP> {
+  async updateICP(id: number, icpData: UpdateICPRequest): Promise<ICP> {
     const response = await icpApi.put(`/${id}`, icpData);
-    return response.data;
+    return response.data.icp;
   },
 
-  async conversationalEdit(id: string, editInstructions: string): Promise<ICP> {
-    const response = await icpApi.post(`/${id}/conversational-edit`, {
-      instructions: editInstructions,
-    });
-    return response.data;
-  },
-
-  async approveICP(id: string): Promise<ICP> {
-    const response = await icpApi.post(`/${id}/approve`);
-    return response.data;
-  },
-
-  async rejectICP(id: string, reason?: string): Promise<ICP> {
-    const response = await icpApi.post(`/${id}/reject`, { reason });
-    return response.data;
-  },
-
-  async deleteICP(id: string): Promise<void> {
+  async deleteICP(id: number): Promise<void> {
     await icpApi.delete(`/${id}`);
   },
 };

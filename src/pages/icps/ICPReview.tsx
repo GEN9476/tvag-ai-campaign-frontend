@@ -30,7 +30,7 @@ const ICPReview = () => {
   const fetchICP = async () => {
     try {
       setLoading(true);
-      const data = await icpService.getICP(icpId!);
+      const data = await icpService.getICP(parseInt(icpId!));
       setICP(data);
     } catch (err) {
       setError('Failed to fetch ICP details');
@@ -40,12 +40,14 @@ const ICPReview = () => {
     }
   };
 
-  const handleConversationalEdit = async () => {
+  const handleUpdate = async () => {
     if (!icp || !editInstructions.trim()) return;
 
     try {
       setConversationalLoading(true);
-      const updatedICP = await icpService.conversationalEdit(icp.id, editInstructions);
+      const updatedICP = await icpService.updateICP(icp.id, {
+        adjustedDescription: editInstructions
+      });
       setICP(updatedICP);
       setEditInstructions('');
       setEditing(false);
@@ -61,7 +63,7 @@ const ICPReview = () => {
     if (!icp) return;
 
     try {
-      const updatedICP = await icpService.approveICP(icp.id);
+      const updatedICP = await icpService.updateICP(icp.id, { status: 'approved' });
       setICP(updatedICP);
     } catch (err) {
       setError('Failed to approve ICP. Please try again.');
@@ -73,7 +75,7 @@ const ICPReview = () => {
     if (!icp) return;
 
     try {
-      const updatedICP = await icpService.rejectICP(icp.id);
+      const updatedICP = await icpService.updateICP(icp.id, { status: 'rejected' });
       setICP(updatedICP);
     } catch (err) {
       setError('Failed to reject ICP. Please try again.');
@@ -113,10 +115,10 @@ const ICPReview = () => {
           >
             <ArrowLeft className="w-5 h-5" />
           </button>
-          <div>
-            <h1 className="text-3xl font-bold text-gray-900">{icp.name}</h1>
-            <p className="text-gray-600">Version {icp.version} • {icp.status.charAt(0).toUpperCase() + icp.status.slice(1)}</p>
-          </div>
+           <div>
+             <h1 className="text-3xl font-bold text-gray-900">ICP #{icp.id}</h1>
+             <p className="text-gray-600">Version {icp.version} • {icp.status.charAt(0).toUpperCase() + icp.status.slice(1)}</p>
+           </div>
         </div>
         <div className="flex gap-2">
           {icp.status === 'draft' && (
@@ -137,102 +139,20 @@ const ICPReview = () => {
         </div>
       )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Main Content */}
-        <div className="lg:col-span-2 space-y-6">
-          {/* Description */}
-          <div className="bg-white rounded-lg shadow-md border border-gray-200 p-6">
-            <h2 className="text-xl font-semibold text-gray-900 mb-4">Profile Description</h2>
-            <p className="text-gray-700 leading-relaxed">{icp.description}</p>
-          </div>
-
-          {/* Demographics */}
-          <div className="bg-white rounded-lg shadow-md border border-gray-200 p-6">
-            <h2 className="text-xl font-semibold text-gray-900 mb-4">Demographics</h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <p className="text-sm text-gray-500 mb-1">Age Range</p>
-                <p className="font-medium">{icp.demographics.ageRange}</p>
-              </div>
-              <div>
-                <p className="text-sm text-gray-500 mb-1">Gender</p>
-                <p className="font-medium">{icp.demographics.gender}</p>
-              </div>
-              <div>
-                <p className="text-sm text-gray-500 mb-1">Income</p>
-                <p className="font-medium">{icp.demographics.income}</p>
-              </div>
-              <div>
-                <p className="text-sm text-gray-500 mb-1">Location</p>
-                <p className="font-medium">{icp.demographics.location}</p>
-              </div>
-              <div>
-                <p className="text-sm text-gray-500 mb-1">Education</p>
-                <p className="font-medium">{icp.demographics.education}</p>
-              </div>
-            </div>
-          </div>
-          <div className="bg-white rounded-lg shadow-md border border-gray-200 p-6">
-            <h2 className="text-xl font-semibold text-gray-900 mb-4">Psychographics</h2>
-            <div className="space-y-4">
-              <div>
-                <p className="text-sm text-gray-500 mb-2">Interests</p>
-                <div className="flex flex-wrap gap-2">
-                  {icp.psychographics.interests.map((interest, index) => (
-                    <span key={index} className="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm">
-                      {interest}
-                    </span>
-                  ))}
-                </div>
-              </div>
-              <div>
-                <p className="text-sm text-gray-500 mb-2">Values</p>
-                <div className="flex flex-wrap gap-2">
-                  {icp.psychographics.values.map((value, index) => (
-                    <span key={index} className="px-3 py-1 bg-green-100 text-green-800 rounded-full text-sm">
-                      {value}
-                    </span>
-                  ))}
-                </div>
-              </div>
-              <div>
-                <p className="text-sm text-gray-500 mb-1">Lifestyle</p>
-                <p className="font-medium">{icp.psychographics.lifestyle}</p>
-              </div>
-              <div>
-                <p className="text-sm text-gray-500 mb-2">Pain Points</p>
-                <ul className="list-disc list-inside space-y-1">
-                  {icp.psychographics.painPoints.map((painPoint, index) => (
-                    <li key={index} className="text-gray-700">{painPoint}</li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-          </div>
-          <div className="bg-white rounded-lg shadow-md border border-gray-200 p-6">
-            <h2 className="text-xl font-semibold text-gray-900 mb-4">Behavioral Patterns</h2>
-            <div className="space-y-4">
-              <div>
-                <p className="text-sm text-gray-500 mb-1">Buying Patterns</p>
-                <p className="font-medium">{icp.behavior.buyingPatterns}</p>
-              </div>
-              <div>
-                <p className="text-sm text-gray-500 mb-2">Preferred Channels</p>
-                <div className="flex flex-wrap gap-2">
-                  {icp.behavior.preferredChannels.map((channel, index) => (
-                    <span key={index} className="px-3 py-1 bg-purple-100 text-purple-800 rounded-full text-sm">
-                      {channel}
-                    </span>
-                  ))}
-                </div>
-              </div>
-              <div>
-                <p className="text-sm text-gray-500 mb-1">Decision Making Process</p>
-                <p className="font-medium">{icp.behavior.decisionMakingProcess}</p>
-              </div>
-            </div>
-          </div>
-        </div>
+       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+         <div className="lg:col-span-2 space-y-6">
+           <div className="bg-white rounded-lg shadow-md border border-gray-200 p-6">
+             <h2 className="text-xl font-semibold text-gray-900 mb-4">Description</h2>
+             <p className="text-gray-700 leading-relaxed whitespace-pre-wrap">{icp.description}</p>
+           </div>
+           
+           {icp.adjustedDescription && (
+             <div className="bg-white rounded-lg shadow-md border border-gray-200 p-6">
+               <h2 className="text-xl font-semibold text-gray-900 mb-4">Adjusted Description</h2>
+               <p className="text-gray-700 leading-relaxed whitespace-pre-wrap">{icp.adjustedDescription}</p>
+             </div>
+           )}
+         </div>
 
         <div className="space-y-6">
           {editing && (
@@ -254,23 +174,23 @@ const ICPReview = () => {
                     placeholder="Describe how you'd like to modify this ICP..."
                   />
                 </div>
-                <button
-                  onClick={handleConversationalEdit}
-                  disabled={conversationalLoading || !editInstructions.trim()}
-                  className="w-full px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 flex items-center justify-center gap-2 transition-colors"
-                >
-                  {conversationalLoading ? (
-                    <>
-                      <Loader2 className="w-4 h-4 animate-spin" />
-                      Updating...
-                    </>
-                  ) : (
-                    <>
-                      <Save className="w-4 h-4" />
-                      Update ICP
-                    </>
-                  )}
-                </button>
+                 <button
+                   onClick={handleUpdate}
+                   disabled={conversationalLoading || !editInstructions.trim()}
+                   className="w-full px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 flex items-center justify-center gap-2 transition-colors"
+                 >
+                   {conversationalLoading ? (
+                     <>
+                       <Loader2 className="w-4 h-4 animate-spin" />
+                       Updating...
+                     </>
+                   ) : (
+                     <>
+                       <Save className="w-4 h-4" />
+                       Update ICP
+                     </>
+                   )}
+                 </button>
               </div>
             </div>
           )}
@@ -324,14 +244,10 @@ const ICPReview = () => {
                 <span className="text-gray-500">Version:</span>
                 <span className="font-medium">{icp.version}</span>
               </div>
-              <div className="flex justify-between">
-                <span className="text-gray-500">Created:</span>
-                <span className="font-medium">{new Date(icp.createdAt).toLocaleDateString()}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-gray-500">Updated:</span>
-                <span className="font-medium">{new Date(icp.updatedAt).toLocaleDateString()}</span>
-              </div>
+               <div className="flex justify-between">
+                 <span className="text-gray-500">Created:</span>
+                 <span className="font-medium">{new Date(icp.createdAt).toLocaleDateString()}</span>
+               </div>
             </div>
           </div>
         </div>

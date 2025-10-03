@@ -2,7 +2,8 @@ import React from 'react';
 import { useForm } from 'react-hook-form';
 import { Link, useNavigate } from 'react-router-dom';
 import { Eye, EyeOff, Mail, Lock } from 'lucide-react';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { useAuth } from './AuthContext';
 
 interface LoginFormData {
   email: string;
@@ -12,18 +13,26 @@ interface LoginFormData {
 const Login: React.FC = () => {
   const [showPassword, setShowPassword] = useState(false);
   const navigate = useNavigate();
+  const { login, isAuthenticated } = useAuth();
   
   const {
     register,
     handleSubmit,
     formState: { errors, isSubmitting }
   } = useForm<LoginFormData>();
+  
+  useEffect(() => {
+    if (isAuthenticated) {
+      navigate('/dashboard');
+    }
+  }, [isAuthenticated, navigate]);
 
   const onSubmit = async (data: LoginFormData) => {
-    console.log('Login form data:', data);
-    setTimeout(() => {
-      navigate('/home');
-    }, 1000);
+    try {
+      await login(data.email, data.password);
+    } catch (error) {
+      console.error('Login error:', error);
+    }
   };
 
   return (

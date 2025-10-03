@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Edit, Trash2, Building2, Mail, Phone, Globe, Target, Package, FileText } from 'lucide-react';
+import { ArrowLeft, Edit, Trash2, Building2, Mail, Phone, Globe, Target, Package, User } from 'lucide-react';
 import { clientService } from '../../api/clientService';
 import type { Client } from '../../types/client';
 import LoadingSpinner from '../../components/LoadingSpineer';
@@ -21,7 +21,7 @@ const ClientDetails = () => {
   const fetchClient = async (clientId: string) => {
     try {
       setLoading(true);
-      const data = await clientService.getClient(clientId);
+      const data = await clientService.getClient(Number(clientId));
       setClient(data);
     } catch (err) {
       setError('Failed to fetch client details');
@@ -34,7 +34,7 @@ const ClientDetails = () => {
   const handleDelete = async () => {
     if (window.confirm('Are you sure you want to delete this client? This action cannot be undone.')) {
       try {
-        await clientService.deleteClient(id!);
+        await clientService.deleteClient(Number(id));
         navigate('/clients');
       } catch (err) {
         setError('Failed to delete client');
@@ -97,10 +97,24 @@ const ClientDetails = () => {
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="flex items-center gap-3">
+                <User className="w-5 h-5 text-gray-400" />
+                <div>
+                  <p className="text-sm text-gray-500">Client Name</p>
+                  <p className="font-medium">{client.name}</p>
+                </div>
+              </div>
+              <div className="flex items-center gap-3">
+                <Building2 className="w-5 h-5 text-gray-400" />
+                <div>
+                  <p className="text-sm text-gray-500">Agency ID</p>
+                  <p className="font-medium">{client.agencyId}</p>
+                </div>
+              </div>
+              <div className="flex items-center gap-3">
                 <Mail className="w-5 h-5 text-gray-400" />
                 <div>
                   <p className="text-sm text-gray-500">Email</p>
-                  <p className="font-medium">{client.email}</p>
+                  <p className="font-medium">{client.contactEmail}</p>
                 </div>
               </div>
               <div className="flex items-center gap-3">
@@ -147,10 +161,10 @@ const ClientDetails = () => {
                 <p className="text-sm text-gray-500 mb-1">Target Market</p>
                 <p className="font-medium">{client.targetMarket}</p>
               </div>
-              {client.notes && (
+              {client.additionalContext && ( 
                 <div>
-                  <p className="text-sm text-gray-500 mb-1">Additional Notes</p>
-                  <p className="font-medium">{client.notes}</p>
+                  <p className="text-sm text-gray-500 mb-1">Additional Context</p>
+                  <p className="font-medium">{client.additionalContext}</p>
                 </div>
               )}
             </div>

@@ -24,8 +24,8 @@ const ICPList = () => {
     try {
       setLoading(true);
       const [icpsData, clientData] = await Promise.all([
-        icpService.getICPsByClient(clientId!),
-        clientService.getClient(clientId!)
+        icpService.getICPsByClient(parseInt(clientId!)),
+        clientService.getClient(parseInt(clientId!))
       ]);
       setICPs(icpsData);
       setClient(clientData);
@@ -71,7 +71,7 @@ const ICPList = () => {
         <div>
           <h1 className="text-3xl font-bold text-gray-900">Ideal Customer Profiles</h1>
           {client && (
-            <p className="text-gray-600 mt-1">for {client.company}</p>
+            <p className="text-gray-600 mt-1">for {client.name}</p>
           )}
         </div>
         <Link
@@ -106,16 +106,16 @@ const ICPList = () => {
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {icps.map((icp) => (
             <div key={icp.id} className="bg-white rounded-lg shadow-md border border-gray-200 p-6 hover:shadow-lg transition-shadow">
-              <div className="flex items-start justify-between mb-4">
-                <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
-                    <User className="w-6 h-6 text-blue-600" />
-                  </div>
-                  <div>
-                    <h3 className="text-lg font-semibold text-gray-900">{icp.name}</h3>
-                    <p className="text-sm text-gray-500">Version {icp.version}</p>
-                  </div>
-                </div>
+               <div className="flex items-start justify-between mb-4">
+                 <div className="flex items-center gap-3">
+                   <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
+                     <User className="w-6 h-6 text-blue-600" />
+                   </div>
+                   <div>
+                     <h3 className="text-lg font-semibold text-gray-900">ICP #{icp.id}</h3>
+                     <p className="text-sm text-gray-500">Version {icp.version}</p>
+                   </div>
+                 </div>
                 <div className="flex gap-2">
                   <Link
                     to={`/clients/${clientId}/icps/${icp.id}`}
@@ -134,32 +134,26 @@ const ICPList = () => {
                 </div>
               </div>
 
-              <div className="mb-4">
-                <p className="text-sm text-gray-600 line-clamp-3">{icp.description}</p>
-              </div>
+               <div className="mb-4">
+                 <p className="text-sm text-gray-600 line-clamp-3">{icp.description}</p>
+               </div>
 
-              <div className="flex items-center justify-between mb-4">
-                <span className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium ${getStatusColor(icp.status)}`}>
-                  {getStatusIcon(icp.status)}
-                  {icp.status.charAt(0).toUpperCase() + icp.status.slice(1)}
-                </span>
-                <span className="text-xs text-gray-500">
-                  {new Date(icp.createdAt).toLocaleDateString()}
-                </span>
-              </div>
+               <div className="flex items-center justify-between mb-4">
+                 <span className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium ${getStatusColor(icp.status)}`}>
+                   {getStatusIcon(icp.status)}
+                   {icp.status.charAt(0).toUpperCase() + icp.status.slice(1)}
+                 </span>
+                 <span className="text-xs text-gray-500">
+                   {new Date(icp.createdAt).toLocaleDateString()}
+                 </span>
+               </div>
 
-              <div className="border-t pt-4">
-                <div className="grid grid-cols-2 gap-4 text-sm">
-                  <div>
-                    <p className="text-gray-500">Age Range</p>
-                    <p className="font-medium">{icp.demographics.ageRange}</p>
-                  </div>
-                  <div>
-                    <p className="text-gray-500">Income</p>
-                    <p className="font-medium">{icp.demographics.income}</p>
-                  </div>
-                </div>
-              </div>
+               {icp.adjustedDescription && (
+                 <div className="border-t pt-4">
+                   <p className="text-sm text-gray-500 mb-1">Adjusted Description</p>
+                   <p className="text-sm text-gray-700 line-clamp-2">{icp.adjustedDescription}</p>
+                 </div>
+               )}
 
               <div className="mt-4 flex gap-2">
                 <Link

@@ -22,7 +22,6 @@ const Dashboard: React.FC = () => {
             </div>
           </div>
         </div>
-
         <div className="bg-white rounded-lg shadow-md border border-gray-200 p-6">
           <div className="flex items-center">
             <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
@@ -47,8 +46,6 @@ const Dashboard: React.FC = () => {
           </div>
         </div>
       </div>
-
-      
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
       
         <div className="bg-white rounded-lg shadow-md border border-gray-200 p-6">

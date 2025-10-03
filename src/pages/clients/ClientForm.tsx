@@ -29,16 +29,19 @@ const ClientForm = () => {
   const fetchClient = async (clientId: string) => {
     try {
       setInitialLoading(true);
-      const client = await clientService.getClient(clientId);
+      const client = await clientService.getClient(parseInt(clientId));
       reset({
+        name: client.name,
+        agencyId: client.agencyId,
         company: client.company,
-        email: client.email,
+        contactEmail: client.contactEmail,
         website: client.website,
         phone: client.phone,
         primaryOffer: client.primaryOffer,
         industry: client.industry,
         targetMarket: client.targetMarket,
-        notes: client.notes,
+        additionalContext: client.additionalContext,
+        maxCampaigns: client.maxCampaigns,
       });
     } catch (error) {
       console.error('Error fetching client:', error);
@@ -51,7 +54,7 @@ const ClientForm = () => {
     try {
       setLoading(true);
       if (isEdit && id) {
-        await clientService.updateClient(id, { ...data, id });
+        await clientService.updateClient(parseInt(id), { ...data, id: parseInt(id) });
       } else {
         await clientService.createClient(data);
       }
@@ -86,6 +89,26 @@ const ClientForm = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
+                Client Name *
+              </label>
+              <input
+                {...register('name', { required: 'Client name is required' })}
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                placeholder="Enter client name"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Agency ID *
+              </label>
+              <input
+                {...register('agencyId', { required: 'Agency ID is required' })}
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                placeholder="Enter agency ID"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
                 Company Name *
               </label>
               <input
@@ -104,7 +127,7 @@ const ClientForm = () => {
               </label>
               <input
                 type="email"
-                {...register('email', { 
+                {...register('contactEmail', { 
                   required: 'Email is required',
                   pattern: {
                     value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
@@ -114,8 +137,8 @@ const ClientForm = () => {
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                 placeholder="Enter email address"
               />
-              {errors.email && (
-                <p className="mt-1 text-sm text-red-600">{errors.email.message}</p>
+              {errors.contactEmail && (
+                <p className="mt-1 text-sm text-red-600">{errors.contactEmail.message}</p>
               )}
             </div>
 
@@ -193,13 +216,13 @@ const ClientForm = () => {
 
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
-                Additional Notes
+                Additional Context
               </label>
               <textarea
-                {...register('notes')}
+                {...register('additionalContext')}
                 rows={4}
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                placeholder="Any additional context or notes about the client"
+                placeholder="Any additional context about the client"
               />
             </div>
           </div>

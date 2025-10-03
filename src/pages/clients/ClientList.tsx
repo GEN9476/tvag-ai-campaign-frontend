@@ -27,7 +27,7 @@ const ClientList = () => {
     }
   };
 
-  const handleDelete = async (id: string) => {
+  const handleDelete = async (id: number) => {
     if (window.confirm('Are you sure you want to delete this client?')) {
       try {
         await clientService.deleteClient(id);
@@ -83,7 +83,7 @@ const ClientList = () => {
                     <Building2 className="w-6 h-6 text-blue-600" />
                   </div>
                   <div>
-                    <h3 className="text-lg font-semibold text-gray-900">{client.company}</h3>
+                    <h3 className="text-lg font-semibold text-gray-900">{client.name}</h3>
                     <p className="text-sm text-gray-500">{client.industry}</p>
                   </div>
                 </div>
@@ -115,7 +115,7 @@ const ClientList = () => {
               <div className="space-y-2 mb-4">
                 <div className="flex items-center gap-2 text-sm text-gray-600">
                   <Mail className="w-4 h-4" />
-                  <span className="truncate">{client.email}</span>
+                  <span className="truncate">{client.contactEmail}</span>
                 </div>
                 <div className="flex items-center gap-2 text-sm text-gray-600">
                   <Phone className="w-4 h-4" />

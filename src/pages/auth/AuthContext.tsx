@@ -1,11 +1,13 @@
 import { createContext, useContext, useState, useEffect } from 'react';
 import { toast } from 'react-toastify';
 import type { ReactNode } from 'react';
+import { userService } from '../../api/userService';
+import type { UserDataObject, LoginResponse } from '../../types/user';
 
 interface AuthContextType {
-  user: string | null;
+  user: Omit<UserDataObject, 'passwordHash'> | null;
   token: string | null;
-  login: (email: string, password: string) => Promise<void>;
+  login: (email: string, password: string) => Promise<LoginResponse>;
   logout: () => void;
   isAuthenticated: boolean;
   isLoading: boolean;
@@ -14,8 +16,7 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<string | null>(() => {
-  
+  const [user, setUser] = useState<Omit<UserDataObject, 'passwordHash'> | null>(() => {
     const savedUser = localStorage.getItem('user');
     return savedUser ? JSON.parse(savedUser) : null;
   });
@@ -66,17 +67,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const login = async (email: string, password: string) => {
     try {
-    //   const response = await api.post('/auth/login', { email, password });
-    //   const userData = response.data.user.full_name || response.data.user.email;
-    //   setToken(response.data.access_token);
-    //   setUser(userData);
+      const response = await userService.login(email, password);
+      setToken(response.token);
+      setUser(response.user);
       toast.success('Login successful!');
+      return response;
     } catch (error: any) { 
       setToken(null);
       setUser(null);
       toast.error('Invalid email or password');
       throw new Error(
-        error?.response?.data?.detail || 'Login failed. Please try again.'
+        error?.response?.data?.message || 'Login failed. Please try again.'
       );
     }
   };

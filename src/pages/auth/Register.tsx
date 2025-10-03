@@ -3,6 +3,8 @@ import { useForm } from 'react-hook-form';
 import { Link, useNavigate } from 'react-router-dom';
 import { Eye, EyeOff, Mail, Lock, User } from 'lucide-react';
 import { useState } from 'react';
+import { userService } from '../../api/userService';
+import { toast } from 'react-toastify';
 
 interface RegisterFormData {
   firstName: string;
@@ -11,6 +13,8 @@ interface RegisterFormData {
   password: string;
   confirmPassword: string;
   agreeToTerms: boolean;
+  role: string;
+  agencyId: number;
 }
 
 const Register: React.FC = () => {
@@ -28,11 +32,21 @@ const Register: React.FC = () => {
   const password = watch('password');
 
   const onSubmit = async (data: RegisterFormData) => {
-    console.log('Register form data:', data);
-    // Mock registration - redirect to home after 1 second
-    setTimeout(() => {
-      navigate('/home');
-    }, 1000);
+    try {
+      await userService.register(
+        data.email,
+        data.password,
+        data.firstName,
+        data.lastName,
+        data.role || 'user',
+        data.agencyId || 1
+      );
+      toast.success('Registration successful! Please login.');
+      navigate('/login');
+    } catch (error: any) {
+      toast.error(error?.response?.data?.message || 'Registration failed. Please try again.');
+      console.error('Registration error:', error);
+    }
   };
 
   return (
@@ -206,6 +220,52 @@ const Register: React.FC = () => {
               </div>
               {errors.confirmPassword && (
                 <p className="mt-1 text-sm text-red-600">{errors.confirmPassword.message}</p>
+              )}
+            </div>
+
+            <div>
+              <label htmlFor="role" className="block text-sm font-medium text-gray-700">
+                Role
+              </label>
+              <div className="mt-1">
+                <select
+                  {...register('role', {
+                    required: 'Role is required'
+                  })}
+                  className="appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md placeholder-gray-400 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                >
+                  <option value="">Select a role</option>
+                  <option value="admin">Agency Admin</option>
+                  <option value="user">Agency User</option>
+                  <option value="client">Client</option>
+                </select>
+              </div>
+              {errors.role && (
+                <p className="mt-1 text-sm text-red-600">{errors.role.message}</p>
+              )}
+            </div>
+
+            <div>
+              <label htmlFor="agencyId" className="block text-sm font-medium text-gray-700">
+                Agency ID
+              </label>
+              <div className="mt-1">
+                <input
+                  {...register('agencyId', {
+                    required: 'Agency ID is required',
+                    valueAsNumber: true,
+                    min: {
+                      value: 1,
+                      message: 'Agency ID must be a positive number'
+                    }
+                  })}
+                  type="number"
+                  className="appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md placeholder-gray-400 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                  placeholder="Enter agency ID"
+                />
+              </div>
+              {errors.agencyId && (
+                <p className="mt-1 text-sm text-red-600">{errors.agencyId.message}</p>
               )}
             </div>
 
