@@ -28,3 +28,17 @@ export interface UpdateICPRequest {
 export interface ICPListResponse {
   items: ICP[];
 }
+
+export interface AIGeneratedICP {
+  icp: ICP;
+  generatedAt: string;
+  confidence: number;
+  suggestions: string[];
+}
+
+export interface AIGenerateRequest {
+  clientId: number;
+  agencyId: number;
+  prompt?: string;
+  context?: string;
+}

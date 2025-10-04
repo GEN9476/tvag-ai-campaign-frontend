@@ -74,13 +74,15 @@ const ICPList = () => {
             <p className="text-gray-600 mt-1">for {client.name}</p>
           )}
         </div>
-        <Link
-          to={`/clients/${clientId}/icps/generate`}
-          className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center gap-2 transition-colors"
-        >
-          <Plus className="w-5 h-5" />
-          Generate New ICPs
-        </Link>
+        <div className="flex gap-2">
+          <Link
+            to={`/clients/${clientId}/icps/generate`}
+            className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center gap-2 transition-colors"
+          >
+            <Plus className="w-5 h-5" />
+            Create ICP
+          </Link>
+        </div>
       </div>
 
       {error && (
@@ -99,7 +101,7 @@ const ICPList = () => {
             className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg inline-flex items-center gap-2"
           >
             <Plus className="w-5 h-5" />
-            Generate ICPs
+            Create ICP
           </Link>
         </div>
       ) : (
