@@ -30,15 +30,31 @@ export interface ICPListResponse {
 }
 
 export interface AIGeneratedICP {
-  icp: ICP;
-  generatedAt: string;
-  confidence: number;
-  suggestions: string[];
+  icp: ICP
 }
 
 export interface AIGenerateRequest {
   clientId: number;
   agencyId: number;
+  numberOfICPs?: number;
+  industry?: string;
   prompt?: string;
   context?: string;
+}
+
+export interface AIGenerateResponse {
+  icps: ICP[];
+  totalGenerated: number;
+  remainingQuota: number;
+  suggestions: string[];
+}
+
+export interface RevisionRequest {
+  revisionRequest: string;
+}
+
+export interface ICPRevisionResponse {
+  icp: ICP;
+  revisedAt: string;
+  confidence: number;
 }

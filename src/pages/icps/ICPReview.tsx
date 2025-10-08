@@ -45,15 +45,15 @@ const ICPReview = () => {
 
     try {
       setConversationalLoading(true);
-      const updatedICP = await icpService.updateICP(icp.id, {
-        adjustedDescription: editInstructions
+      const updatedICP = await icpService.reviseICP(icp.id, {
+        revisionRequest: editInstructions
       });
-      setICP(updatedICP);
+      setICP(updatedICP.icp);
       setEditInstructions('');
       setEditing(false);
     } catch (err) {
-      setError('Failed to update ICP. Please try again.');
-      console.error('Error updating ICP:', err);
+      setError('Failed to revise ICP. Please try again.');
+      console.error('Error revising ICP:', err);
     } finally {
       setConversationalLoading(false);
     }
@@ -63,7 +63,7 @@ const ICPReview = () => {
     if (!icp) return;
 
     try {
-      const updatedICP = await icpService.updateICP(icp.id, { status: 'approved' });
+      const updatedICP = await icpService.approveICP(icp.id);
       setICP(updatedICP);
     } catch (err) {
       setError('Failed to approve ICP. Please try again.');
@@ -75,8 +75,8 @@ const ICPReview = () => {
     if (!icp) return;
 
     try {
-      const updatedICP = await icpService.updateICP(icp.id, { status: 'rejected' });
-      setICP(updatedICP);
+      await icpService.rejectICP(icp.id);
+      navigate(`/clients/${clientId}/icps`);
     } catch (err) {
       setError('Failed to reject ICP. Please try again.');
       console.error('Error rejecting ICP:', err);
@@ -159,19 +159,19 @@ const ICPReview = () => {
             <div className="bg-white rounded-lg shadow-md border border-gray-200 p-6">
               <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
                 <MessageSquare className="w-5 h-5" />
-                Conversational Edit
+                AI Revision
               </h3>
               <div className="space-y-4">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Edit Instructions
+                    Revision Instructions
                   </label>
                   <textarea
                     value={editInstructions}
                     onChange={(e) => setEditInstructions(e.target.value)}
                     rows={4}
                     className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                    placeholder="Describe how you'd like to modify this ICP..."
+                    placeholder="Describe how you'd like to revise this ICP..."
                   />
                 </div>
                  <button
@@ -182,12 +182,12 @@ const ICPReview = () => {
                    {conversationalLoading ? (
                      <>
                        <Loader2 className="w-4 h-4 animate-spin" />
-                       Updating...
+                       Revising...
                      </>
                    ) : (
                      <>
                        <Save className="w-4 h-4" />
-                       Update ICP
+                       Revise ICP
                      </>
                    )}
                  </button>

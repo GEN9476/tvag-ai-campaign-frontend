@@ -1,5 +1,5 @@
 import axios from 'axios';
-import type { ICP, CreateICPRequest, UpdateICPRequest, AIGeneratedICP, AIGenerateRequest } from '../types/icp';
+import type { ICP, CreateICPRequest, UpdateICPRequest, AIGenerateRequest, AIGenerateResponse, RevisionRequest, ICPRevisionResponse } from '../types/icp';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000/api';
 
@@ -51,8 +51,22 @@ export const icpService = {
     await icpApi.delete(`/${id}`);
   },
 
-  async generateICP(request: AIGenerateRequest): Promise<AIGeneratedICP> {
+  async generateICP(request: AIGenerateRequest): Promise<AIGenerateResponse> {
     const response = await icpApi.post('/generate', request);
     return response.data;
+  },
+
+  async reviseICP(icpId: number, revisionRequest: RevisionRequest): Promise<ICPRevisionResponse> {
+    const response = await icpApi.put(`/${icpId}/revise`, revisionRequest);
+    return response.data;
+  },
+
+  async approveICP(icpId: number): Promise<ICP> {
+    const response = await icpApi.put(`/${icpId}/approve`);
+    return response.data.icp;
+  },
+
+  async rejectICP(icpId: number): Promise<void> {
+    await icpApi.delete(`/${icpId}`);
   },
 };
