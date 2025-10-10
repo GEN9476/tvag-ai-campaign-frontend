@@ -29,7 +29,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const savedToken = localStorage.getItem('jwt');
       if (savedToken) {
         try {
-          
           setToken(savedToken);
           const savedUser = localStorage.getItem('user');
           if (savedUser) {
