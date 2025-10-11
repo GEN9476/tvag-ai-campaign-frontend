@@ -10,6 +10,9 @@ import ClientDetails from './pages/clients/ClientDetails';
 import ICPList from './pages/icps/ICPList';
 import ICPGeneration from './pages/icps/ICPGeneration';
 import ICPReview from './pages/icps/ICPReview';
+import CampaignList from './pages/campaigns/CampaignList';
+import CampaignCreation from './pages/campaigns/CampaignCreation';
+import CampaignICPSelection from './pages/campaigns/CampaignICPSelection';
 import ProtectedRoute from './routes/ProtectedRoute';
 import PublicRoute from './routes/PublicRoute';
 
@@ -72,6 +75,21 @@ function App() {
             <Route path="/clients/:clientId/icps/review" element={
               <AppLayout>
                 <ICPReview />
+              </AppLayout>
+            } />
+            <Route path="/campaigns" element={
+              <AppLayout>
+                <CampaignList />
+              </AppLayout>
+            } />
+            <Route path="/campaigns/new" element={
+              <AppLayout>
+                <CampaignCreation />
+              </AppLayout>
+            } />
+            <Route path="/campaigns/:campaignId/select-icps" element={
+              <AppLayout>
+                <CampaignICPSelection />
               </AppLayout>
             } />
           </Route>

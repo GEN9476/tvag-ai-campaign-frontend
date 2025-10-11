@@ -10,7 +10,6 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 import { useAuth } from '../pages/auth/AuthContext';
-import { toast } from 'react-toastify';
 
 interface AppLayoutProps {
   children: React.ReactNode;
@@ -24,13 +23,16 @@ const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
   const navigation = [
     { name: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
     { name: 'Clients', href: '/clients', icon: Users },
-    { name: 'Campaigns', href: '/', icon: Megaphone },
+    { name: 'Campaigns', href: '/campaigns', icon: Megaphone },
     { name: 'Settings', href: '/', icon: Settings },
   ];
 
   const isActive = (href: string) => {
     if (href === '/clients') {
       return location.pathname.startsWith('/clients');
+    }
+    if (href === '/campaigns') {
+      return location.pathname.startsWith('/campaigns');
     }
     return location.pathname === href;
   };

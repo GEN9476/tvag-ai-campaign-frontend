@@ -3,6 +3,7 @@ import { toast } from 'react-toastify';
 import type { ReactNode } from 'react';
 import { userService } from '../../api/userService';
 import type { UserDataObject, LoginResponse } from '../../types/user';
+import axios from 'axios';
 
 interface AuthContextType {
   user: Omit<UserDataObject, 'passwordHash'> | null;
@@ -11,6 +12,7 @@ interface AuthContextType {
   logout: () => void;
   isAuthenticated: boolean;
   isLoading: boolean;
+  isTokenValid: boolean;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -22,6 +24,35 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   });
   const [token, setToken] = useState<string | null>(() => localStorage.getItem('jwt'));
   const [isLoading, setIsLoading] = useState(true);
+  const [isTokenValid, setIsTokenValid] = useState(false);
+  const handleLogout = () => {
+    setToken(null);
+    setUser(null);
+    setIsTokenValid(false);
+    localStorage.removeItem('jwt');
+    localStorage.removeItem('user');
+  };
+
+  useEffect(() => {
+    const interceptor = axios.interceptors.response.use(
+      (response) => {
+        if (response.config.headers?.Authorization && token) {
+          setIsTokenValid(true);
+        }
+        return response;
+      },
+      (error) => {
+        if (error.response?.status === 401) {
+          handleLogout();
+          toast.error('Session expired. Please login again.');
+        }
+        return Promise.reject(error);
+      }
+    );
+    return () => {
+      axios.interceptors.response.eject(interceptor);
+    };
+  }, [token]);
 
   
   useEffect(() => {
@@ -34,13 +65,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           if (savedUser) {
             setUser(JSON.parse(savedUser));
           }
-        } catch (error) {
           
-          localStorage.removeItem('jwt');
-          localStorage.removeItem('user');
-          setToken(null);
-          setUser(null);
+          try {
+            await axios.get(`${import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000/api'}/clients`, {
+              headers: {
+                'Authorization': `Bearer ${savedToken}`,
+                'Content-Type': 'application/json'
+              }
+            });
+            setIsTokenValid(true);
+          } catch (apiError: any) {
+            if (apiError.response?.status === 401) {
+              handleLogout();
+            } else {
+              setIsTokenValid(true);
+            }
+          }
+        } catch (error) {
+          handleLogout();
         }
+      } else {
+        setIsTokenValid(false);
       }
       setIsLoading(false);
     };
@@ -69,11 +114,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const response = await userService.login(email, password);
       setToken(response.token);
       setUser(response.user);
+      setIsTokenValid(true);
       toast.success('Login successful!');
       return response;
     } catch (error: any) { 
-      setToken(null);
-      setUser(null);
+      handleLogout();
       toast.error('Invalid email or password');
       throw new Error(
         error?.response?.data?.message || 'Login failed. Please try again.'
@@ -82,15 +127,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const logout = () => {
-    setToken(null);
-    setUser(null);
+    handleLogout();
     toast.success('Logged out successfully!');
   };
 
-  const isAuthenticated = !!token;
+  const isAuthenticated = !!token && isTokenValid;
 
   return (
-    <AuthContext.Provider value={{ user, token, login, logout, isAuthenticated, isLoading }}>
+    <AuthContext.Provider value={{ user, token, login, logout, isAuthenticated, isLoading, isTokenValid }}>
       {children}
     </AuthContext.Provider>
   );
