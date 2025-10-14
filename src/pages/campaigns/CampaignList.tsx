@@ -4,20 +4,22 @@ import { Plus, Play, Pause, Square, Edit, Trash2, Eye, Calendar, Users, Mail } f
 import { campaignService } from '../../api/campaignService';
 import type { Campaign } from '../../types/campaign';
 import LoadingSpinner from '../../components/LoadingSpineer';
+import { useAuth } from '../auth/AuthContext';
 
 const CampaignList = () => {
   const [campaigns, setCampaigns] = useState<Campaign[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const { user } = useAuth();
 
   useEffect(() => {
     fetchCampaigns();
-  }, []);
+  }, [user?.agencyId]);
 
   const fetchCampaigns = async () => {
     try {
       setLoading(true);
-      const data = await campaignService.getCampaigns();
+      const data = await campaignService.getCampaigns(undefined, user?.agencyId || undefined);
       setCampaigns(data);
     } catch (err: any) {
       setError(err?.response?.data?.message || 'Failed to fetch campaigns');
@@ -141,7 +143,7 @@ const CampaignList = () => {
                 </tr>
               </thead>
               <tbody className="bg-white divide-y divide-gray-200">
-                {campaigns.map((campaign) => (
+                {campaigns.length > 0 ? (campaigns.map((campaign) => (
                   <tr key={campaign.id} className="hover:bg-gray-50">
                     <td className="px-6 py-4 whitespace-nowrap">
                       <div>
@@ -203,7 +205,17 @@ const CampaignList = () => {
                       </div>
                     </td>
                   </tr>
-                ))}
+                ))) : (
+                  <tr>
+                    <td
+                      colSpan={6}
+                      className="px-6 py-4 text-center text-gray-500"
+                    >
+                      No Campaigns
+                    </td>
+                  </tr>
+                )}
+
               </tbody>
             </table>
           </div>

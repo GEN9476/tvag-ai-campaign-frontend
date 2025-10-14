@@ -7,6 +7,7 @@ import { clientService } from '../../api/clientService';
 import type { Client } from '../../types/client';
 import type { MarketingChannel, CreateCampaignRequest } from '../../types/campaign';
 import LoadingSpinner from '../../components/LoadingSpineer';
+import { useAuth } from '../auth/AuthContext';
 
 interface CampaignFormData {
   name: string;
@@ -16,6 +17,7 @@ interface CampaignFormData {
 
 const CampaignCreation = () => {
   const navigate = useNavigate();
+  const { user } = useAuth();
   const [clients, setClients] = useState<Client[]>([]);
   const [loading, setLoading] = useState(true);
   const [creating, setCreating] = useState(false);
@@ -91,7 +93,7 @@ const CampaignCreation = () => {
       const campaignData: CreateCampaignRequest = {
         name: data.name,
         clientId: data.clientId,
-        agencyId: 1, 
+        agencyId: user?.agencyId || 1,
         channels: selectedChannels
       };
 
