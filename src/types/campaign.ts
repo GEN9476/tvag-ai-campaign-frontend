@@ -42,8 +42,12 @@ export interface EmailScript {
 export interface CreateCampaignRequest {
   name: string;
   clientId: number;
+  icpId: number;
+  campaignGoal: string;
+  startDate: string;
+  endDate: string;
+  status: string;
   agencyId: number;
-  channels: string[];
 }
 
 export interface UpdateCampaignRequest {

@@ -4,14 +4,20 @@ import { useForm } from 'react-hook-form';
 import { ArrowLeft, Mail, Mic, FileText, CheckCircle, Loader2 } from 'lucide-react';
 import { campaignService } from '../../api/campaignService';
 import { clientService } from '../../api/clientService';
+import { icpService } from '../../api/icpService';
 import type { Client } from '../../types/client';
 import type { MarketingChannel, CreateCampaignRequest } from '../../types/campaign';
+import type { ICP } from '../../types/icp';
 import LoadingSpinner from '../../components/LoadingSpineer';
 import { useAuth } from '../auth/AuthContext';
 
 interface CampaignFormData {
   name: string;
   clientId: number;
+  icpId: number;
+  campaignGoal: string;
+  startDate: string;
+  endDate: string;
   channels: string[];
 }
 
@@ -19,6 +25,7 @@ const CampaignCreation = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
   const [clients, setClients] = useState<Client[]>([]);
+  const [icps, setICPs] = useState<ICP[]>([]);
   const [loading, setLoading] = useState(true);
   const [creating, setCreating] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -27,13 +34,23 @@ const CampaignCreation = () => {
   const {
     register,
     handleSubmit,
-    formState: { errors }
+    formState: { errors },
+    watch
   } = useForm<CampaignFormData>();
 
+  const selectedClientId = watch('clientId');
 
   useEffect(() => {
     fetchClients();
   }, []);
+
+  useEffect(() => {
+    if (selectedClientId) {
+      fetchICPs(selectedClientId);
+    } else {
+      setICPs([]);
+    }
+  }, [selectedClientId]);
 
   const fetchClients = async () => {
     try {
@@ -45,6 +62,16 @@ const CampaignCreation = () => {
       console.error('Error fetching clients:', err);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const fetchICPs = async (clientId: number) => {
+    try {
+      const data = await icpService.getICPs(clientId);
+      setICPs(data);
+    } catch (err: any) {
+      setError('Failed to fetch ICPs');
+      console.error('Error fetching ICPs:', err);
     }
   };
 
@@ -93,17 +120,17 @@ const CampaignCreation = () => {
       const campaignData: CreateCampaignRequest = {
         name: data.name,
         clientId: data.clientId,
-        agencyId: user?.agencyId || 1,
-        channels: selectedChannels
+        icpId: data.icpId,
+        campaignGoal: data.campaignGoal,
+        startDate: data.startDate,
+        endDate: data.endDate,
+        status: 'draft',
+        agencyId: user?.agencyId || 1
       };
 
-      const campaign = await campaignService.createCampaign(campaignData);
+      await campaignService.createCampaign(campaignData);
       
-      if (selectedChannels.includes('email')) {
-        navigate(`/campaigns/${campaign.id}/select-icps`);
-      } else {
-        navigate('/campaigns');
-      }
+      navigate('/campaigns');
     } catch (err: any) {
       setError(err?.response?.data?.message || 'Failed to create campaign');
       console.error('Error creating campaign:', err);
@@ -168,12 +195,76 @@ const CampaignCreation = () => {
                 <option value="">Select a client</option>
                 {clients.map((client) => (
                   <option key={client.id} value={client.id}>
-                    {client.company} - {client.industry}
+                    {client.name} - {client.company}
                   </option>
                 ))}
               </select>
               {errors.clientId && (
                 <p className="mt-1 text-sm text-red-600">{errors.clientId.message}</p>
+              )}
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                ICP *
+              </label>
+              <select
+                {...register('icpId', { required: 'ICP selection is required' })}
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                disabled={!selectedClientId}
+              >
+                <option value="">Select an ICP</option>
+                {icps.map((icp) => (
+                  <option key={icp.id} value={icp.id}>
+                    ICP #{icp.id} - {icp.description.substring(0, 50)}...
+                  </option>
+                ))}
+              </select>
+              {errors.icpId && (
+                <p className="mt-1 text-sm text-red-600">{errors.icpId.message}</p>
+              )}
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Campaign Goal *
+              </label>
+              <input
+                {...register('campaignGoal', { required: 'Campaign goal is required' })}
+                type="text"
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                placeholder="e.g., Generate 50 qualified leads"
+              />
+              {errors.campaignGoal && (
+                <p className="mt-1 text-sm text-red-600">{errors.campaignGoal.message}</p>
+              )}
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Start Date *
+              </label>
+              <input
+                {...register('startDate', { required: 'Start date is required' })}
+                type="date"
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+              />
+              {errors.startDate && (
+                <p className="mt-1 text-sm text-red-600">{errors.startDate.message}</p>
+              )}
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                End Date *
+              </label>
+              <input
+                {...register('endDate', { required: 'End date is required' })}
+                type="date"
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+              />
+              {errors.endDate && (
+                <p className="mt-1 text-sm text-red-600">{errors.endDate.message}</p>
               )}
             </div>
           </div>
@@ -231,7 +322,6 @@ const CampaignCreation = () => {
               </div>
             ))}
           </div>
-
           {selectedChannels.length > 0 && (
             <div className="mt-6 p-4 bg-blue-50 rounded-lg">
               <h4 className="font-medium text-blue-900 mb-2">Selected Channels:</h4>

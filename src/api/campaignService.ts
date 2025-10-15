@@ -25,7 +25,7 @@ export const campaignService = {
     if (agencyId) params.append('agencyId', agencyId.toString());
     
     const response = await campaignApi.get(`/?${params.toString()}`);
-    return response.data.campaigns || response.data;
+    return response.data.items || response.data;
   },
 
   async getCampaign(id: number): Promise<Campaign> {
