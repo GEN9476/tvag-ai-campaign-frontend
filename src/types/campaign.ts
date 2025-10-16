@@ -39,6 +39,20 @@ export interface EmailScript {
   updatedAt: string;
 }
 
+export interface ScriptGenerationRequest {
+  campaignId: number;
+  icpId: number;
+  clientId: number;
+  campaignGoal: string;
+}
+
+export interface ScriptGenerationResponse {
+  script: EmailScript;
+  generatedAt: string;
+  confidence: number;
+  suggestions: string[];
+}
+
 export interface CreateCampaignRequest {
   name: string;
   clientId: number;

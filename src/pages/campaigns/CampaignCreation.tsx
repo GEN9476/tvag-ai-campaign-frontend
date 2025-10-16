@@ -2,14 +2,12 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { ArrowLeft, Mail, Mic, FileText, CheckCircle, Loader2 } from 'lucide-react';
-import { campaignService } from '../../api/campaignService';
 import { clientService } from '../../api/clientService';
 import { icpService } from '../../api/icpService';
 import type { Client } from '../../types/client';
-import type { MarketingChannel, CreateCampaignRequest } from '../../types/campaign';
+import type { MarketingChannel } from '../../types/campaign';
 import type { ICP } from '../../types/icp';
 import LoadingSpinner from '../../components/LoadingSpineer';
-import { useAuth } from '../auth/AuthContext';
 
 interface CampaignFormData {
   name: string;
@@ -23,7 +21,6 @@ interface CampaignFormData {
 
 const CampaignCreation = () => {
   const navigate = useNavigate();
-  const { user } = useAuth();
   const [clients, setClients] = useState<Client[]>([]);
   const [icps, setICPs] = useState<ICP[]>([]);
   const [loading, setLoading] = useState(true);
@@ -117,23 +114,23 @@ const CampaignCreation = () => {
       setCreating(true);
       setError(null);
 
-      const campaignData: CreateCampaignRequest = {
-        name: data.name,
-        clientId: data.clientId,
-        icpId: data.icpId,
-        campaignGoal: data.campaignGoal,
-        startDate: data.startDate,
-        endDate: data.endDate,
-        status: 'draft',
-        agencyId: user?.agencyId || 1
-      };
-
-      await campaignService.createCampaign(campaignData);
-      
-      navigate('/campaigns');
+      // Navigate to script generation with campaign data
+      navigate('/campaigns/new/script', {
+        state: {
+          campaignData: {
+            name: data.name,
+            clientId: data.clientId,
+            icpId: data.icpId,
+            campaignGoal: data.campaignGoal,
+            startDate: data.startDate,
+            endDate: data.endDate,
+            channels: selectedChannels
+          }
+        }
+      });
     } catch (err: any) {
-      setError(err?.response?.data?.message || 'Failed to create campaign');
-      console.error('Error creating campaign:', err);
+      setError(err?.response?.data?.message || 'Failed to proceed to script generation');
+      console.error('Error proceeding to script generation:', err);
     } finally {
       setCreating(false);
     }
@@ -253,7 +250,6 @@ const CampaignCreation = () => {
                 <p className="mt-1 text-sm text-red-600">{errors.startDate.message}</p>
               )}
             </div>
-
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
                 End Date *
@@ -359,7 +355,7 @@ const CampaignCreation = () => {
             className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 transition-colors"
           >
             {creating && <Loader2 className="w-4 h-4 animate-spin" />}
-            {creating ? 'Creating...' : 'Continue'}
+            {creating ? 'Proceeding...' : 'Continue to Script Generation'}
           </button>
         </div>
       </form>
