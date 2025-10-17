@@ -1,21 +1,11 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
-import { ArrowLeft, CheckCircle, Building, FileText, Target, Calendar, Mail, Users, Loader2 } from 'lucide-react';
+import { ArrowLeft, CheckCircle, Building, FileText, Target, Calendar, Mail, Users, Loader2, Calculator } from 'lucide-react';
 import { campaignService } from '../../api/campaignService';
 import type { Client } from '../../types/client';
-import type { ScriptGenerationResponse } from '../../types/campaign';
+import type { ScriptGenerationResponse, EmailAccount, CampaignData } from '../../types/campaign';
 import type { ICP } from '../../types/icp';
 import LoadingSpinner from '../../components/LoadingSpineer';
-
-interface CampaignData {
-  name: string;
-  clientId: number;
-  icpId: number;
-  campaignGoal: string;
-  startDate: string;
-  endDate: string;
-  channels: string[];
-}
 
 const CampaignConfirmation = () => {
   const { campaignId } = useParams();
@@ -25,6 +15,7 @@ const CampaignConfirmation = () => {
   const [client, setClient] = useState<Client | null>(null);
   const [icp, setICP] = useState<ICP | null>(null);
   const [generatedScript, setGeneratedScript] = useState<ScriptGenerationResponse | null>(null);
+  const [selectedEmailAccounts, setSelectedEmailAccounts] = useState<EmailAccount[]>([]);
   const [creating, setCreating] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -34,6 +25,7 @@ const CampaignConfirmation = () => {
       setClient(location.state.client);
       setICP(location.state.icp);
       setGeneratedScript(location.state.generatedScript);
+      setSelectedEmailAccounts(location.state.selectedEmailAccounts || []);
     } else {
       navigate('/campaigns/new');
     }
@@ -76,7 +68,7 @@ const CampaignConfirmation = () => {
     <div className="p-6 max-w-6xl mx-auto">
       <div className="flex items-center gap-4 mb-6">
         <button
-          onClick={() => navigate(`/campaigns/${campaignId}/script`)}
+          onClick={() => navigate('/campaigns/new/script')}
           className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
         >
           <ArrowLeft className="w-5 h-5 text-gray-600" />
@@ -166,6 +158,55 @@ const CampaignConfirmation = () => {
             </div>
           </div>
         </div>
+        <div className="bg-white shadow-sm rounded-lg p-6">
+          <h2 className="text-lg font-semibold text-gray-900 mb-4">Email Account Details</h2>
+          
+          <div className="space-y-4">
+            <div className="bg-blue-50 rounded-lg p-4">
+              <div className="flex items-center gap-2 mb-2">
+                <Calculator className="w-5 h-5 text-blue-600" />
+                <h3 className="font-medium text-blue-900">Sending Volume</h3>
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <div className="text-2xl font-bold text-blue-900">
+                    {selectedEmailAccounts.reduce((sum, acc) => sum + acc.dailyLimit, 0)}
+                  </div>
+                  <div className="text-sm text-blue-700">emails per day</div>
+                </div>
+                <div>
+                  <div className="text-2xl font-bold text-blue-900">
+                    {selectedEmailAccounts.length}
+                  </div>
+                  <div className="text-sm text-blue-700">email accounts</div>
+                </div>
+              </div>
+            </div>
+            
+            <div>
+              <h3 className="font-medium text-gray-900 mb-3">Selected Email Accounts</h3>
+              <div className="space-y-2">
+                {selectedEmailAccounts.map((account) => (
+                  <div key={account.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                    <div className="flex items-center gap-3">
+                      <Mail className="w-4 h-4 text-gray-500" />
+                      <div>
+                        <div className="font-medium text-gray-900">{account.email}</div>
+                        <div className="text-sm text-gray-600">
+                          {account.provider} • {account.dailyLimit} emails/day
+                        </div>
+                      </div>
+                    </div>
+                    <span className="inline-flex items-center gap-1 px-2 py-1 bg-green-100 text-green-800 text-xs rounded-full">
+                      <CheckCircle className="w-3 h-3" />
+                      Available
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
 
         <div className="bg-white shadow-sm rounded-lg p-6">
           <div className="flex items-center justify-between mb-4">
@@ -210,7 +251,7 @@ const CampaignConfirmation = () => {
 
         <div className="flex justify-end gap-4">
           <button
-            onClick={() => navigate(`/campaigns/${campaignId}/script`)}
+            onClick={() => navigate('/campaigns/new/script')}
             className="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
           >
             Back to Script

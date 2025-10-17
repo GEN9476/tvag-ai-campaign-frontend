@@ -1,23 +1,13 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
-import { ArrowLeft, Bot, FileText, Building, Target, Calendar, Loader2, Sparkles } from 'lucide-react';
+import { ArrowLeft, Bot, FileText, Building, Target, Calendar, Loader2, Sparkles, Edit3, Save, X, Mail } from 'lucide-react';
 import { campaignService } from '../../api/campaignService';
 import { clientService } from '../../api/clientService';
 import { icpService } from '../../api/icpService';
 import type { Client } from '../../types/client';
-import type { ScriptGenerationResponse } from '../../types/campaign';
+import type { ScriptGenerationResponse, EmailAccount, CampaignData } from '../../types/campaign';
 import type { ICP } from '../../types/icp';
 import LoadingSpinner from '../../components/LoadingSpineer';
-
-interface CampaignData {
-  name: string;
-  clientId: number;
-  icpId: number;
-  campaignGoal: string;
-  startDate: string;
-  endDate: string;
-  channels: string[];
-}
 
 const ScriptGeneration = () => {
   const { campaignId } = useParams();
@@ -26,14 +16,20 @@ const ScriptGeneration = () => {
   const [campaignData, setCampaignData] = useState<CampaignData | null>(null);
   const [client, setClient] = useState<Client | null>(null);
   const [icp, setICP] = useState<ICP | null>(null);
+  const [selectedEmailAccounts, setSelectedEmailAccounts] = useState<EmailAccount[]>([]);
   const [generatedScript, setGeneratedScript] = useState<ScriptGenerationResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [generating, setGenerating] = useState(false);
+  const [editingSubject, setEditingSubject] = useState(false);
+  const [editingContent, setEditingContent] = useState(false);
+  const [editedSubject, setEditedSubject] = useState('');
+  const [editedContent, setEditedContent] = useState('');
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (location.state?.campaignData) {
       setCampaignData(location.state.campaignData);
+      setSelectedEmailAccounts(location.state.selectedEmailAccounts || []);
       fetchRelatedData(location.state.campaignData);
     } else {
       navigate('/campaigns/new');
@@ -59,17 +55,42 @@ const ScriptGeneration = () => {
   };
 
   const handleGenerateScript = async () => {
-    if (!campaignData) return;
+    if (!campaignData || !client || !icp) return;
 
     try {
       setGenerating(true);
       setError(null);
 
       const scriptData = await campaignService.generateScript({
-        campaignId: parseInt(campaignId!),
+        campaignId: 0,
         icpId: campaignData.icpId,
         clientId: campaignData.clientId,
-        campaignGoal: campaignData.campaignGoal
+        campaignGoal: campaignData.campaignGoal,
+        clientContext: {
+          company: client.company,
+          industry: client.industry,
+          primaryOffer: client.primaryOffer,
+          targetMarket: client.targetMarket,
+          website: client.website,
+          additionalContext: client.additionalContext
+        },
+        icpContext: {
+          description: icp.description,
+          adjustedDescription: icp.adjustedDescription,
+          status: icp.status,
+          version: icp.version
+        },
+        emailAccounts: {
+          selectedAccounts: selectedEmailAccounts,
+          totalDailyVolume: selectedEmailAccounts.reduce((sum, acc) => sum + acc.dailyLimit, 0),
+          emailsPerICP: Math.floor(selectedEmailAccounts.reduce((sum, acc) => sum + acc.dailyLimit, 0) / 1)
+        },
+        campaignContext: {
+          name: campaignData.name,
+          startDate: campaignData.startDate,
+          endDate: campaignData.endDate,
+          channels: campaignData.channels
+        }
       });
 
       setGeneratedScript(scriptData);
@@ -84,14 +105,58 @@ const ScriptGeneration = () => {
   const handleContinue = () => {
     if (!campaignData || !generatedScript) return;
     
-    navigate(`/campaigns/${campaignId}/confirm`, {
+    navigate('/campaigns/new/confirm', {
       state: {
         campaignData,
         client,
         icp,
-        generatedScript
+        generatedScript,
+        selectedEmailAccounts
       }
     });
+  };
+
+  const handleEditSubject = () => {
+    if (!generatedScript) return;
+    setEditedSubject(generatedScript.script.subject);
+    setEditingSubject(true);
+  };
+
+  const handleEditContent = () => {
+    if (!generatedScript) return;
+    setEditedContent(generatedScript.script.content);
+    setEditingContent(true);
+  };
+
+  const handleSaveSubject = () => {
+    if (!generatedScript) return;
+    setGeneratedScript({
+      ...generatedScript,
+      script: {
+        ...generatedScript.script,
+        subject: editedSubject
+      }
+    });
+    setEditingSubject(false);
+  };
+
+  const handleSaveContent = () => {
+    if (!generatedScript) return;
+    setGeneratedScript({
+      ...generatedScript,
+      script: {
+        ...generatedScript.script,
+        content: editedContent
+      }
+    });
+    setEditingContent(false);
+  };
+
+  const handleCancelEdit = () => {
+    setEditingSubject(false);
+    setEditingContent(false);
+    setEditedSubject('');
+    setEditedContent('');
   };
 
   if (loading) {
@@ -117,7 +182,7 @@ const ScriptGeneration = () => {
     <div className="p-6 max-w-6xl mx-auto">
       <div className="flex items-center gap-4 mb-6">
         <button
-          onClick={() => navigate('/campaigns/new')}
+          onClick={() => navigate('/campaigns/new/accounts')}
           className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
         >
           <ArrowLeft className="w-5 h-5 text-gray-600" />
@@ -167,6 +232,25 @@ const ScriptGeneration = () => {
                     {new Date(campaignData.startDate).toLocaleDateString()} - {new Date(campaignData.endDate).toLocaleDateString()}
                   </span>
                 </div>
+                
+                <div className="flex items-center gap-2">
+                  <Mail className="w-4 h-4 text-gray-400" />
+                  <span className="text-sm text-gray-600">
+                    {selectedEmailAccounts.length} email accounts selected
+                  </span>
+                </div>
+                
+                {selectedEmailAccounts.length > 0 && (
+                  <div className="bg-blue-50 rounded-lg p-3">
+                    <div className="text-sm font-medium text-blue-900 mb-1">Daily Volume</div>
+                    <div className="text-lg font-bold text-blue-900">
+                      {selectedEmailAccounts.reduce((sum, acc) => sum + acc.dailyLimit, 0)} emails/day
+                    </div>
+                    <div className="text-xs text-blue-700">
+                      {Math.floor(selectedEmailAccounts.reduce((sum, acc) => sum + acc.dailyLimit, 0) / 1)} emails per ICP
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
           </div>
@@ -204,19 +288,95 @@ const ScriptGeneration = () => {
                 
                 <div className="space-y-4">
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">Subject Line</label>
-                    <div className="bg-gray-50 rounded-lg p-3">
-                      <p className="text-gray-900 font-medium">{generatedScript.script.subject}</p>
+                    <div className="flex items-center justify-between mb-2">
+                      <label className="block text-sm font-medium text-gray-700">Subject Line</label>
+                      <button
+                        onClick={handleEditSubject}
+                        className="text-blue-600 hover:text-blue-700 text-sm font-medium flex items-center gap-1"
+                      >
+                        <Edit3 className="w-4 h-4" />
+                        Edit
+                      </button>
                     </div>
+                    
+                    {editingSubject ? (
+                      <div className="space-y-2">
+                        <input
+                          type="text"
+                          value={editedSubject}
+                          onChange={(e) => setEditedSubject(e.target.value)}
+                          className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                          placeholder="Enter subject line"
+                        />
+                        <div className="flex gap-2">
+                          <button
+                            onClick={handleSaveSubject}
+                            className="px-3 py-1 bg-green-600 text-white text-sm rounded hover:bg-green-700 flex items-center gap-1"
+                          >
+                            <Save className="w-3 h-3" />
+                            Save
+                          </button>
+                          <button
+                            onClick={handleCancelEdit}
+                            className="px-3 py-1 bg-gray-500 text-white text-sm rounded hover:bg-gray-600 flex items-center gap-1"
+                          >
+                            <X className="w-3 h-3" />
+                            Cancel
+                          </button>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="bg-gray-50 rounded-lg p-3">
+                        <p className="text-gray-900 font-medium">{generatedScript.script.subject}</p>
+                      </div>
+                    )}
                   </div>
                   
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">Email Content</label>
-                    <div className="bg-gray-50 rounded-lg p-4 max-h-96 overflow-y-auto">
-                      <pre className="whitespace-pre-wrap text-sm text-gray-700">
-                        {generatedScript.script.content}
-                      </pre>
+                    <div className="flex items-center justify-between mb-2">
+                      <label className="block text-sm font-medium text-gray-700">Email Content</label>
+                      <button
+                        onClick={handleEditContent}
+                        className="text-blue-600 hover:text-blue-700 text-sm font-medium flex items-center gap-1"
+                      >
+                        <Edit3 className="w-4 h-4" />
+                        Edit
+                      </button>
                     </div>
+                    
+                    {editingContent ? (
+                      <div className="space-y-2">
+                        <textarea
+                          value={editedContent}
+                          onChange={(e) => setEditedContent(e.target.value)}
+                          rows={12}
+                          className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                          placeholder="Enter email content"
+                        />
+                        <div className="flex gap-2">
+                          <button
+                            onClick={handleSaveContent}
+                            className="px-3 py-1 bg-green-600 text-white text-sm rounded hover:bg-green-700 flex items-center gap-1"
+                          >
+                            <Save className="w-3 h-3" />
+                            Save
+                          </button>
+                          <button
+                            onClick={handleCancelEdit}
+                            className="px-3 py-1 bg-gray-500 text-white text-sm rounded hover:bg-gray-600 flex items-center gap-1"
+                          >
+                            <X className="w-3 h-3" />
+                            Cancel
+                          </button>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="bg-gray-50 rounded-lg p-4 max-h-96 overflow-y-auto">
+                        <pre className="whitespace-pre-wrap text-sm text-gray-700">
+                          {generatedScript.script.content}
+                        </pre>
+                      </div>
+                    )}
                   </div>
                   
                   {generatedScript.suggestions && generatedScript.suggestions.length > 0 && (

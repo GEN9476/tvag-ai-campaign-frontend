@@ -12,6 +12,7 @@ import ICPGeneration from './pages/icps/ICPGeneration';
 import ICPReview from './pages/icps/ICPReview';
 import CampaignList from './pages/campaigns/CampaignList';
 import CampaignCreation from './pages/campaigns/CampaignCreation';
+import EmailAccountSelection from './pages/campaigns/EmailAccountSelection';
 import ScriptGeneration from './pages/campaigns/ScriptGeneration';
 import CampaignConfirmation from './pages/campaigns/CampaignConfirmation';
 import ProtectedRoute from './routes/ProtectedRoute';
@@ -83,21 +84,26 @@ function App() {
                 <CampaignList />
               </AppLayout>
             } />
-            <Route path="/campaigns/new" element={
-              <AppLayout>
-                <CampaignCreation />
-              </AppLayout>
-            } />
-            <Route path="/campaigns/new/script" element={
-              <AppLayout>
-                <ScriptGeneration />
-              </AppLayout>
-            } />
-            <Route path="/campaigns/:campaignId/confirm" element={
-              <AppLayout>
-                <CampaignConfirmation />
-              </AppLayout>
-            } />
+                    <Route path="/campaigns/new" element={
+                      <AppLayout>
+                        <CampaignCreation />
+                      </AppLayout>
+                    } />
+                    <Route path="/campaigns/new/accounts" element={
+                      <AppLayout>
+                        <EmailAccountSelection />
+                      </AppLayout>
+                    } />
+                    <Route path="/campaigns/new/script" element={
+                      <AppLayout>
+                        <ScriptGeneration />
+                      </AppLayout>
+                    } />
+                    <Route path="/campaigns/new/confirm" element={
+                      <AppLayout>
+                        <CampaignConfirmation />
+                      </AppLayout>
+                    } />
           </Route>
         </Routes>
       </Router>

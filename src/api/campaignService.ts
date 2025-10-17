@@ -1,5 +1,5 @@
 import axios from 'axios';
-import type { Campaign, CreateCampaignRequest, UpdateCampaignRequest, CampaignICPSelection, EmailAccount, ScriptGenerationRequest, ScriptGenerationResponse } from '../types/campaign';
+import type { Campaign, CreateCampaignRequest, UpdateCampaignRequest, CampaignICPSelection, EmailAccount, ScriptGenerationRequest, ScriptGenerationResponse, EmailAccountSelection } from '../types/campaign';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000/api';
 
@@ -70,5 +70,101 @@ export const campaignService = {
   async generateScript(request: ScriptGenerationRequest): Promise<ScriptGenerationResponse> {
     const response = await campaignApi.post('/generate-script', request);
     return response.data;
+  },
+
+  // Mock SmartLead integration
+  async getSmartLeadAccounts(): Promise<EmailAccount[]> {
+    //mock data
+    return new Promise((resolve) => {
+      setTimeout(() => {
+        resolve([
+          {
+            id: 1,
+            email: 'john.doe@company.com',
+            status: 'available',
+            dailyLimit: 20,
+            currentUsage: 0,
+            provider: 'SmartLead',
+            smartLeadId: 'sl_001'
+          },
+          {
+            id: 2,
+            email: 'jane.smith@company.com',
+            status: 'available',
+            dailyLimit: 20,
+            currentUsage: 0,
+            provider: 'SmartLead',
+            smartLeadId: 'sl_002'
+          },
+          {
+            id: 3,
+            email: 'mike.wilson@company.com',
+            status: 'available',
+            dailyLimit: 20,
+            currentUsage: 0,
+            provider: 'SmartLead',
+            smartLeadId: 'sl_003'
+          },
+          {
+            id: 4,
+            email: 'sarah.jones@company.com',
+            status: 'in_use',
+            dailyLimit: 20,
+            currentUsage: 15,
+            provider: 'SmartLead',
+            smartLeadId: 'sl_004'
+          },
+          {
+            id: 5,
+            email: 'david.brown@company.com',
+            status: 'available',
+            dailyLimit: 20,
+            currentUsage: 0,
+            provider: 'SmartLead',
+            smartLeadId: 'sl_005'
+          },
+          {
+            id: 6,
+            email: 'lisa.davis@company.com',
+            status: 'suspended',
+            dailyLimit: 20,
+            currentUsage: 0,
+            provider: 'SmartLead',
+            smartLeadId: 'sl_006'
+          },
+          {
+            id: 7,
+            email: 'tom.miller@company.com',
+            status: 'available',
+            dailyLimit: 20,
+            currentUsage: 0,
+            provider: 'SmartLead',
+            smartLeadId: 'sl_007'
+          },
+          {
+            id: 8,
+            email: 'amy.garcia@company.com',
+            status: 'available',
+            dailyLimit: 20,
+            currentUsage: 0,
+            provider: 'SmartLead',
+            smartLeadId: 'sl_008'
+          }
+        ]);
+      }, 500);
+    });
+  },
+
+  calculateEmailVolume(selectedAccounts: EmailAccount[], icpCount: number): EmailAccountSelection {
+    const availableAccounts = selectedAccounts.filter(account => account.status === 'available');
+    const totalDailyVolume = availableAccounts.reduce((sum, account) => sum + account.dailyLimit, 0);
+    const emailsPerICP = icpCount > 0 ? Math.floor(totalDailyVolume / icpCount) : 0;
+
+    return {
+      selectedAccounts: availableAccounts,
+      totalDailyVolume,
+      emailsPerICP,
+      icpCount
+    };
   },
 };

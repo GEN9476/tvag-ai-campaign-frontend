@@ -27,6 +27,15 @@ export interface EmailAccount {
   dailyLimit: number;
   currentUsage: number;
   provider: string;
+  smartLeadId?: string;
+  isSelected?: boolean;
+}
+
+export interface EmailAccountSelection {
+  selectedAccounts: EmailAccount[];
+  totalDailyVolume: number;
+  emailsPerICP: number;
+  icpCount: number;
 }
 
 export interface EmailScript {
@@ -44,6 +53,32 @@ export interface ScriptGenerationRequest {
   icpId: number;
   clientId: number;
   campaignGoal: string;
+  // Enhanced context for better AI generation
+  clientContext: {
+    company: string;
+    industry: string;
+    primaryOffer: string;
+    targetMarket: string;
+    website: string;
+    additionalContext?: string;
+  };
+  icpContext: {
+    description: string;
+    adjustedDescription?: string;
+    status: string;
+    version: number;
+  };
+  emailAccounts: {
+    selectedAccounts: EmailAccount[];
+    totalDailyVolume: number;
+    emailsPerICP: number;
+  };
+  campaignContext: {
+    name: string;
+    startDate: string;
+    endDate: string;
+    channels: string[];
+  };
 }
 
 export interface ScriptGenerationResponse {
@@ -84,4 +119,14 @@ export interface CampaignCreationStep {
   title: string;
   completed: boolean;
   current: boolean;
+}
+
+export interface CampaignData {
+  name: string;
+  clientId: number;
+  icpId: number;
+  campaignGoal: string;
+  startDate: string;
+  endDate: string;
+  channels: string[];
 }

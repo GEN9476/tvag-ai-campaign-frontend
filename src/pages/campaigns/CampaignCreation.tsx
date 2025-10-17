@@ -5,19 +5,11 @@ import { ArrowLeft, Mail, Mic, FileText, CheckCircle, Loader2 } from 'lucide-rea
 import { clientService } from '../../api/clientService';
 import { icpService } from '../../api/icpService';
 import type { Client } from '../../types/client';
-import type { MarketingChannel } from '../../types/campaign';
+import type { MarketingChannel, CampaignData } from '../../types/campaign';
 import type { ICP } from '../../types/icp';
 import LoadingSpinner from '../../components/LoadingSpineer';
 
-interface CampaignFormData {
-  name: string;
-  clientId: number;
-  icpId: number;
-  campaignGoal: string;
-  startDate: string;
-  endDate: string;
-  channels: string[];
-}
+interface CampaignFormData extends CampaignData {}
 
 const CampaignCreation = () => {
   const navigate = useNavigate();
@@ -114,8 +106,8 @@ const CampaignCreation = () => {
       setCreating(true);
       setError(null);
 
-      // Navigate to script generation with campaign data
-      navigate('/campaigns/new/script', {
+      // Navigate to email account selection with campaign data
+      navigate('/campaigns/new/accounts', {
         state: {
           campaignData: {
             name: data.name,
@@ -125,7 +117,10 @@ const CampaignCreation = () => {
             startDate: data.startDate,
             endDate: data.endDate,
             channels: selectedChannels
-          }
+          },
+          // Pass client and ICP details for display on next pages
+          client: clients.find(c => c.id === data.clientId),
+          icp: icps.find(i => i.id === data.icpId)
         }
       });
     } catch (err: any) {
@@ -355,7 +350,7 @@ const CampaignCreation = () => {
             className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 transition-colors"
           >
             {creating && <Loader2 className="w-4 h-4 animate-spin" />}
-            {creating ? 'Proceeding...' : 'Continue to Script Generation'}
+            {creating ? 'Proceeding...' : 'Continue to Email Accounts'}
           </button>
         </div>
       </form>
