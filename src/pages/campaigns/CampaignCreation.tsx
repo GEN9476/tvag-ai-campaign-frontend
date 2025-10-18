@@ -4,6 +4,7 @@ import { useForm } from 'react-hook-form';
 import { ArrowLeft, Mail, Mic, FileText, CheckCircle, Loader2 } from 'lucide-react';
 import { clientService } from '../../api/clientService';
 import { icpService } from '../../api/icpService';
+import { campaignService } from '../../api/campaignService';
 import type { Client } from '../../types/client';
 import type { MarketingChannel, CampaignData } from '../../types/campaign';
 import type { ICP } from '../../types/icp';
@@ -106,7 +107,21 @@ const CampaignCreation = () => {
       setCreating(true);
       setError(null);
 
-      // Navigate to email account selection with campaign data
+      // Create campaign in draft status first
+      const campaignRequest = {
+        name: data.name,
+        clientId: data.clientId,
+        icpId: data.icpId,
+        campaignGoal: data.campaignGoal,
+        startDate: data.startDate,
+        endDate: data.endDate,
+        status: 'draft',
+        agencyId: clients.find(c => c.id === data.clientId)?.agencyId || 1
+      };
+
+      const createdCampaign = await campaignService.createCampaign(campaignRequest);
+
+      // Navigate to email account selection with campaign data and campaign ID
       navigate('/campaigns/new/accounts', {
         state: {
           campaignData: {
@@ -118,14 +133,15 @@ const CampaignCreation = () => {
             endDate: data.endDate,
             channels: selectedChannels
           },
+          campaignId: createdCampaign.id, // Pass the real campaign ID
           // Pass client and ICP details for display on next pages
           client: clients.find(c => c.id === data.clientId),
           icp: icps.find(i => i.id === data.icpId)
         }
       });
     } catch (err: any) {
-      setError(err?.response?.data?.message || 'Failed to proceed to script generation');
-      console.error('Error proceeding to script generation:', err);
+      setError(err?.response?.data?.message || 'Failed to create campaign');
+      console.error('Error creating campaign:', err);
     } finally {
       setCreating(false);
     }
@@ -350,7 +366,7 @@ const CampaignCreation = () => {
             className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 transition-colors"
           >
             {creating && <Loader2 className="w-4 h-4 animate-spin" />}
-            {creating ? 'Proceeding...' : 'Continue to Email Accounts'}
+            {creating ? 'Creating Campaign...' : 'Create Campaign & Continue'}
           </button>
         </div>
       </form>

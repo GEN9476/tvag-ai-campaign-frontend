@@ -1,15 +1,15 @@
 import { useState, useEffect } from 'react';
-import { useParams, useNavigate, useLocation } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { ArrowLeft, Mail, CheckCircle, AlertCircle, Calculator, Users } from 'lucide-react';
 import { campaignService } from '../../api/campaignService';
 import type { EmailAccount, EmailAccountSelection, CampaignData } from '../../types/campaign';
 import LoadingSpinner from '../../components/LoadingSpineer';
 
 const EmailAccountSelection = () => {
-  const { campaignId } = useParams()
   const navigate = useNavigate();
   const location = useLocation();
   const [campaignData, setCampaignData] = useState<CampaignData | null>(null);
+  const [realCampaignId, setRealCampaignId] = useState<number | null>(null);
   const [emailAccounts, setEmailAccounts] = useState<EmailAccount[]>([]);
   const [selectedAccounts, setSelectedAccounts] = useState<EmailAccount[]>([]);
   const [volumeCalculation, setVolumeCalculation] = useState<EmailAccountSelection | null>(null);
@@ -19,6 +19,7 @@ const EmailAccountSelection = () => {
   useEffect(() => {
     if (location.state?.campaignData) {
       setCampaignData(location.state.campaignData);
+      setRealCampaignId(location.state.campaignId);
       fetchEmailAccounts();
     } else {
       navigate('/campaigns/new');
@@ -79,6 +80,7 @@ const EmailAccountSelection = () => {
     navigate('/campaigns/new/script', {
       state: {
         campaignData,
+        campaignId: realCampaignId,
         selectedEmailAccounts: selectedAccounts,
         volumeCalculation
       }

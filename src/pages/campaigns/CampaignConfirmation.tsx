@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useParams, useNavigate, useLocation } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { ArrowLeft, CheckCircle, Building, FileText, Target, Calendar, Mail, Users, Loader2, Calculator } from 'lucide-react';
 import { campaignService } from '../../api/campaignService';
 import type { Client } from '../../types/client';
@@ -8,20 +8,21 @@ import type { ICP } from '../../types/icp';
 import LoadingSpinner from '../../components/LoadingSpineer';
 
 const CampaignConfirmation = () => {
-  const { campaignId } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
   const [campaignData, setCampaignData] = useState<CampaignData | null>(null);
+  const [realCampaignId, setRealCampaignId] = useState<number | null>(null);
   const [client, setClient] = useState<Client | null>(null);
   const [icp, setICP] = useState<ICP | null>(null);
   const [generatedScript, setGeneratedScript] = useState<ScriptGenerationResponse | null>(null);
   const [selectedEmailAccounts, setSelectedEmailAccounts] = useState<EmailAccount[]>([]);
-  const [creating, setCreating] = useState(false);
+  const [updating, setUpdating] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (location.state?.campaignData) {
       setCampaignData(location.state.campaignData);
+      setRealCampaignId(location.state.campaignId);
       setClient(location.state.client);
       setICP(location.state.icp);
       setGeneratedScript(location.state.generatedScript);
@@ -31,32 +32,27 @@ const CampaignConfirmation = () => {
     }
   }, [location.state, navigate]);
 
-  const handleCreateCampaign = async () => {
-    if (!campaignData || !client) return;
+  const handleFinalizeCampaign = async () => {
+    if (!realCampaignId || !generatedScript) return;
 
     try {
-      setCreating(true);
+      setUpdating(true);
       setError(null);
 
-      const campaignRequest = {
-        name: campaignData.name,
-        clientId: campaignData.clientId,
-        icpId: campaignData.icpId,
-        campaignGoal: campaignData.campaignGoal,
-        startDate: campaignData.startDate,
-        endDate: campaignData.endDate,
-        status: 'draft',
-        agencyId: client.agencyId
+      // Update campaign with final details (email accounts, scripts, etc.)
+      const updateData = {
+        status: 'active', // Change from draft to active
+        // Add any additional fields needed for finalization
       };
 
-      await campaignService.createCampaign(campaignRequest);
+      await campaignService.updateCampaign(realCampaignId, updateData);
       
       navigate('/campaigns');
     } catch (err: any) {
-      setError(err?.response?.data?.message || 'Failed to create campaign');
-      console.error('Error creating campaign:', err);
+      setError(err?.response?.data?.message || 'Failed to finalize campaign');
+      console.error('Error finalizing campaign:', err);
     } finally {
-      setCreating(false);
+      setUpdating(false);
     }
   };
 
@@ -93,7 +89,7 @@ const CampaignConfirmation = () => {
             <div className="space-y-4">
               <div>
                 <h3 className="font-medium text-gray-900">{campaignData.name}</h3>
-                <p className="text-sm text-gray-600">Campaign ID: {campaignId}</p>
+                <p className="text-sm text-gray-600">Campaign ID: {realCampaignId}</p>
               </div>
               
               <div className="space-y-3">
@@ -257,13 +253,13 @@ const CampaignConfirmation = () => {
             Back to Script
           </button>
           <button
-            onClick={handleCreateCampaign}
-            disabled={creating}
+            onClick={handleFinalizeCampaign}
+            disabled={updating}
             className="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 transition-colors"
           >
-            {creating && <Loader2 className="w-4 h-4 animate-spin" />}
+            {updating && <Loader2 className="w-4 h-4 animate-spin" />}
             <CheckCircle className="w-4 h-4" />
-            {creating ? 'Creating Campaign...' : 'Create Campaign'}
+            {updating ? 'Finalizing Campaign...' : 'Activate Campaign'}
           </button>
         </div>
       </div>

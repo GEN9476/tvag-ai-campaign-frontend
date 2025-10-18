@@ -14,6 +14,7 @@ const ScriptGeneration = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const [campaignData, setCampaignData] = useState<CampaignData | null>(null);
+  const [realCampaignId, setRealCampaignId] = useState<number | null>(null);
   const [client, setClient] = useState<Client | null>(null);
   const [icp, setICP] = useState<ICP | null>(null);
   const [selectedEmailAccounts, setSelectedEmailAccounts] = useState<EmailAccount[]>([]);
@@ -29,6 +30,7 @@ const ScriptGeneration = () => {
   useEffect(() => {
     if (location.state?.campaignData) {
       setCampaignData(location.state.campaignData);
+      setRealCampaignId(location.state.campaignId);
       setSelectedEmailAccounts(location.state.selectedEmailAccounts || []);
       fetchRelatedData(location.state.campaignData);
     } else {
@@ -62,7 +64,7 @@ const ScriptGeneration = () => {
       setError(null);
 
       const scriptData = await campaignService.generateScript({
-        campaignId: 0,
+        campaignId: realCampaignId || 0,
         icpId: campaignData.icpId,
         clientId: campaignData.clientId,
         campaignGoal: campaignData.campaignGoal,
@@ -108,6 +110,7 @@ const ScriptGeneration = () => {
     navigate('/campaigns/new/confirm', {
       state: {
         campaignData,
+        campaignId: realCampaignId,
         client,
         icp,
         generatedScript,
@@ -207,13 +210,11 @@ const ScriptGeneration = () => {
             <div className="space-y-4">
               <div>
                 <h3 className="font-medium text-gray-900">{campaignData.name}</h3>
-                <p className="text-sm text-gray-600">Campaign ID: {campaignId}</p>
               </div>
-              
               <div className="space-y-3">
                 <div className="flex items-center gap-2">
                   <Building className="w-4 h-4 text-gray-400" />
-                  <span className="text-sm text-gray-600">{client.company}</span>
+                  <span className="text-sm text-gray-600">{client.name}</span>
                 </div>
                 
                 <div className="flex items-center gap-2">
