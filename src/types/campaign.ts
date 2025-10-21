@@ -3,7 +3,7 @@ export interface Campaign {
   name: string;
   status: 'draft' | 'active' | 'paused' | 'completed';
   clientId: number;
-  agencyId: number;
+  agencyId: string;
   createdAt: string;
   updatedAt: string;
   channels: MarketingChannel[];
@@ -53,7 +53,6 @@ export interface ScriptGenerationRequest {
   icpId: number;
   clientId: number;
   campaignGoal: string;
-  // Enhanced context for better AI generation
   clientContext: {
     company: string;
     industry: string;
@@ -96,7 +95,6 @@ export interface CreateCampaignRequest {
   startDate: string;
   endDate: string;
   status: string;
-  agencyId: number;
 }
 
 export interface UpdateCampaignRequest {

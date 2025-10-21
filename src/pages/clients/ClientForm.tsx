@@ -5,6 +5,7 @@ import { ArrowLeft, Save } from 'lucide-react';
 import { clientService } from '../../api/clientService';
 import type { CreateClientRequest } from '../../types/client';
 import LoadingSpinner from '../../components/LoadingSpineer';
+import AgencyDropdown from '../../components/AgencyDropdown';
 
 const ClientForm = () => {
   const navigate = useNavigate();
@@ -12,6 +13,7 @@ const ClientForm = () => {
   const isEdit = Boolean(id);
   const [loading, setLoading] = useState(false);
   const [initialLoading, setInitialLoading] = useState(isEdit);
+  const [selectedAgencyId, setSelectedAgencyId] = useState<string>('');
 
   const {
     register,
@@ -43,6 +45,7 @@ const ClientForm = () => {
         additionalContext: client.additionalContext,
         maxCampaigns: client.maxCampaigns,
       });
+      setSelectedAgencyId(client.agencyId);
     } catch (error) {
       console.error('Error fetching client:', error);
     } finally {
@@ -53,10 +56,11 @@ const ClientForm = () => {
   const onSubmit = async (data: CreateClientRequest) => {
     try {
       setLoading(true);
+      const clientData = { ...data, agencyId: selectedAgencyId };
       if (isEdit && id) {
-        await clientService.updateClient(parseInt(id), { ...data, id: parseInt(id) });
+        await clientService.updateClient(parseInt(id), { ...clientData, id: parseInt(id) });
       } else {
-        await clientService.createClient(data);
+        await clientService.createClient(clientData);
       }
       navigate('/clients');
     } catch (error) {
@@ -99,12 +103,14 @@ const ClientForm = () => {
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
-                Agency ID *
+                Agency *
               </label>
-              <input
-                {...register('agencyId', { required: 'Agency ID is required' })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                placeholder="Enter agency ID"
+              <AgencyDropdown
+                value={selectedAgencyId}
+                onChange={setSelectedAgencyId}
+                placeholder="Select an agency"
+                required={true}
+                error={!selectedAgencyId ? 'Agency selection is required' : undefined}
               />
             </div>
             <div>

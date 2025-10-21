@@ -1,12 +1,13 @@
 export interface UserDataObject {
-  id: number;
+  id: string;                    
   email: string;
   firstName: string;
   lastName: string;
   passwordHash: string;
   role: string;
   createdAt: string;
-  agencyId: number;
+  updatedAt: string;             
+  agencyId: string;              
 }
 
 export interface LoginRequest {
@@ -20,7 +21,8 @@ export interface RegisterRequest {
   firstName: string;
   lastName: string;
   role: string;
-  agencyId: number;
+  agencyName: string;            
+  username: string;              
 }
 
 export interface LoginResponse {

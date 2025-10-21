@@ -1,7 +1,7 @@
 export interface Client {
   id: number;
   name: string;
-  agencyId: number;
+  agencyId: string;
   company: string;
   contactEmail: string;
   website: string;
@@ -17,7 +17,7 @@ export interface Client {
 
 export interface CreateClientRequest {
   name: string;
-  agencyId: number;
+  agencyId: string;
   company: string;
   contactEmail: string;
   website: string;

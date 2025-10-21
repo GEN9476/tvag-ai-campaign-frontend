@@ -15,7 +15,11 @@ export const userService = {
     const response = await userApi.post('/users/login', { email, password });
     return response.data;
   },
-  async register(email: string, password: string, firstName: string, lastName: string, role: string, agencyId: number): Promise<RegisterResponse> {
+  async register(email: string, password: string, firstName: string, lastName: string, role: string, agencyName: string, username: string): Promise<RegisterResponse> {
+    const response = await userApi.post('/users/signup', { email, password, firstName, lastName, role, agencyName, username });
+    return response.data;
+  },
+  async registerWithExistingAgency(email: string, password: string, firstName: string, lastName: string, role: string, agencyId: string): Promise<RegisterResponse> {
     const response = await userApi.post('/users/signup', { email, password, firstName, lastName, role, agencyId });
     return response.data;
   },

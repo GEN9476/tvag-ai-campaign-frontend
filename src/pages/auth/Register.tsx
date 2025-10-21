@@ -5,6 +5,7 @@ import { Eye, EyeOff, Mail, Lock, User } from 'lucide-react';
 import { useState } from 'react';
 import { userService } from '../../api/userService';
 import { toast } from 'react-toastify';
+import AgencyDropdown from '../../components/AgencyDropdown';
 
 interface RegisterFormData {
   firstName: string;
@@ -14,12 +15,17 @@ interface RegisterFormData {
   confirmPassword: string;
   agreeToTerms: boolean;
   role: string;
-  agencyId: number;
+  registrationType: 'new_agency' | 'existing_agency';
+  agencyName: string;            // For new agency registration
+  username: string;              // For new agency registration
+  agencyId: string;              // For existing agency selection
 }
 
 const Register: React.FC = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [registrationType, setRegistrationType] = useState<'new_agency' | 'existing_agency'>('new_agency');
+  const [selectedAgencyId, setSelectedAgencyId] = useState<string>('');
   const navigate = useNavigate();
   
   const {
@@ -33,14 +39,26 @@ const Register: React.FC = () => {
 
   const onSubmit = async (data: RegisterFormData) => {
     try {
-      await userService.register(
-        data.email,
-        data.password,
-        data.firstName,
-        data.lastName,
-        data.role || 'user',
-        data.agencyId || 1
-      );
+      if (registrationType === 'new_agency') {
+        await userService.register(
+          data.email,
+          data.password,
+          data.firstName,
+          data.lastName,
+          data.role || 'user',
+          data.agencyName,
+          data.username
+        );
+      } else {
+        await userService.registerWithExistingAgency(
+          data.email,
+          data.password,
+          data.firstName,
+          data.lastName,
+          data.role || 'user',
+          selectedAgencyId
+        );
+      }
       toast.success('Registration successful! Please login.');
       navigate('/login');
     } catch (error: any) {
@@ -224,6 +242,34 @@ const Register: React.FC = () => {
             </div>
 
             <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Registration Type *
+              </label>
+              <div className="space-y-2">
+                <label className="flex items-center">
+                  <input
+                    type="radio"
+                    value="new_agency"
+                    checked={registrationType === 'new_agency'}
+                    onChange={(e) => setRegistrationType(e.target.value as 'new_agency' | 'existing_agency')}
+                    className="mr-2"
+                  />
+                  <span className="text-sm text-gray-700">Create New Agency</span>
+                </label>
+                <label className="flex items-center">
+                  <input
+                    type="radio"
+                    value="existing_agency"
+                    checked={registrationType === 'existing_agency'}
+                    onChange={(e) => setRegistrationType(e.target.value as 'new_agency' | 'existing_agency')}
+                    className="mr-2"
+                  />
+                  <span className="text-sm text-gray-700">Join Existing Agency</span>
+                </label>
+              </div>
+            </div>
+
+            <div>
               <label htmlFor="role" className="block text-sm font-medium text-gray-700">
                 Role
               </label>
@@ -245,29 +291,75 @@ const Register: React.FC = () => {
               )}
             </div>
 
-            <div>
-              <label htmlFor="agencyId" className="block text-sm font-medium text-gray-700">
-                Agency ID
-              </label>
-              <div className="mt-1">
-                <input
-                  {...register('agencyId', {
-                    required: 'Agency ID is required',
-                    valueAsNumber: true,
-                    min: {
-                      value: 1,
-                      message: 'Agency ID must be a positive number'
-                    }
-                  })}
-                  type="number"
-                  className="appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md placeholder-gray-400 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
-                  placeholder="Enter agency ID"
+            {registrationType === 'new_agency' ? (
+              <>
+                <div>
+                  <label htmlFor="agencyName" className="block text-sm font-medium text-gray-700">
+                    Agency Name *
+                  </label>
+                  <div className="mt-1">
+                    <input
+                      {...register('agencyName', {
+                        required: registrationType === 'new_agency' ? 'Agency name is required' : false,
+                        minLength: {
+                          value: 2,
+                          message: 'Agency name must be at least 2 characters'
+                        }
+                      })}
+                      type="text"
+                      className="appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md placeholder-gray-400 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                      placeholder="Enter agency name (e.g., ABC Marketing Agency)"
+                    />
+                  </div>
+                  {errors.agencyName && (
+                    <p className="mt-1 text-sm text-red-600">{errors.agencyName.message}</p>
+                  )}
+                </div>
+
+                <div>
+                  <label htmlFor="username" className="block text-sm font-medium text-gray-700">
+                    Agency Username *
+                  </label>
+                  <div className="mt-1">
+                    <input
+                      {...register('username', {
+                        required: registrationType === 'new_agency' ? 'Username is required' : false,
+                        minLength: {
+                          value: 3,
+                          message: 'Username must be at least 3 characters'
+                        },
+                        pattern: {
+                          value: /^[a-zA-Z0-9_]+$/,
+                          message: 'Username can only contain letters, numbers, and underscores'
+                        }
+                      })}
+                      type="text"
+                      className="appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md placeholder-gray-400 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                      placeholder="Enter username (e.g., abc_marketing)"
+                    />
+                  </div>
+                  <p className="mt-1 text-xs text-gray-500">
+                    This username will be displayed in agency selection dropdowns
+                  </p>
+                  {errors.username && (
+                    <p className="mt-1 text-sm text-red-600">{errors.username.message}</p>
+                  )}
+                </div>
+              </>
+            ) : (
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Select Agency *
+                </label>
+                <AgencyDropdown
+                  value={selectedAgencyId}
+                  onChange={setSelectedAgencyId}
+                  placeholder="Select an existing agency"
+                  required={true}
+                  error={registrationType === 'existing_agency' && !selectedAgencyId ? 'Agency selection is required' : undefined}
                 />
               </div>
-              {errors.agencyId && (
-                <p className="mt-1 text-sm text-red-600">{errors.agencyId.message}</p>
-              )}
-            </div>
+            )}
 
             <div className="flex items-center">
               <input

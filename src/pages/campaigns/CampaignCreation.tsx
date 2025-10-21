@@ -107,7 +107,6 @@ const CampaignCreation = () => {
       setCreating(true);
       setError(null);
 
-      // Create campaign in draft status first
       const campaignRequest = {
         name: data.name,
         clientId: data.clientId,
@@ -116,12 +115,10 @@ const CampaignCreation = () => {
         startDate: data.startDate,
         endDate: data.endDate,
         status: 'draft',
-        agencyId: clients.find(c => c.id === data.clientId)?.agencyId || 1
+        agencyId: clients.find(c => c.id === data.clientId)?.agencyId || ''
       };
 
       const createdCampaign = await campaignService.createCampaign(campaignRequest);
-
-      // Navigate to email account selection with campaign data and campaign ID
       navigate('/campaigns/new/accounts', {
         state: {
           campaignData: {

@@ -19,10 +19,10 @@ campaignApi.interceptors.request.use((config) => {
 });
 
 export const campaignService = {
-  async getCampaigns(clientId?: number, agencyId?: number): Promise<Campaign[]> {
+  async getCampaigns(clientId?: number, agencyId?: string): Promise<Campaign[]> {
     const params = new URLSearchParams();
     if (clientId) params.append('clientId', clientId.toString());
-    if (agencyId) params.append('agencyId', agencyId.toString());
+    if (agencyId) params.append('agencyId', agencyId);
     
     const response = await campaignApi.get(`/?${params.toString()}`);
     return response.data.items || response.data;

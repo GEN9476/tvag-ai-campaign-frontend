@@ -3,7 +3,7 @@ export interface ICP {
   version: number;
   status: string;
   createdAt: string;
-  agencyId: number;
+  agencyId: string;               // Changed from number to string (UUID)
   clientId: number;
   adjustedDescription?: string;
   description: string;
@@ -12,7 +12,7 @@ export interface ICP {
 export interface CreateICPRequest {
   version: number;
   status: string;
-  agencyId: number;
+  agencyId: string;               // Changed from number to string (UUID)
   clientId: number;
   adjustedDescription?: string;
   description: string;
@@ -35,7 +35,7 @@ export interface AIGeneratedICP {
 
 export interface AIGenerateRequest {
   clientId: number;
-  agencyId: number;
+  agencyId: string;               // Changed from number to string (UUID)
   numberOfICPs?: number;
   industry?: string;
   prompt?: string;

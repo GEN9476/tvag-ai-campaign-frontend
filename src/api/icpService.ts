@@ -19,10 +19,10 @@ icpApi.interceptors.request.use((config) => {
 });
 
 export const icpService = {
-  async getICPs(clientId?: number, agencyId?: number): Promise<ICP[]> {
+  async getICPs(clientId?: number, agencyId?: string): Promise<ICP[]> {
     const params = new URLSearchParams();
     if (clientId) params.append('clientId', clientId.toString());
-    if (agencyId) params.append('agencyId', agencyId.toString());
+    if (agencyId) params.append('agencyId', agencyId);
     
     const response = await icpApi.get(`/?${params.toString()}`);
     return response.data.items;
