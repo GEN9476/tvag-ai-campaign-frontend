@@ -14,6 +14,7 @@ const ClientDetails = () => {
 
   useEffect(() => {
     if (id) {
+      console.log("id", id);
       fetchClient(id);
     }
   }, [id]);
@@ -21,7 +22,7 @@ const ClientDetails = () => {
   const fetchClient = async (clientId: string) => {
     try {
       setLoading(true);
-      const data = await clientService.getClient(Number(clientId));
+      const data = await clientService.getClient(clientId);
       setClient(data);
     } catch (err) {
       setError('Failed to fetch client details');
@@ -34,7 +35,7 @@ const ClientDetails = () => {
   const handleDelete = async () => {
     if (window.confirm('Are you sure you want to delete this client? This action cannot be undone.')) {
       try {
-        await clientService.deleteClient(Number(id));
+        await clientService.deleteClient(id || '0');
         navigate('/clients');
       } catch (err) {
         setError('Failed to delete client');
@@ -101,13 +102,6 @@ const ClientDetails = () => {
                 <div>
                   <p className="text-sm text-gray-500">Client Name</p>
                   <p className="font-medium">{client.name}</p>
-                </div>
-              </div>
-              <div className="flex items-center gap-3">
-                <Building2 className="w-5 h-5 text-gray-400" />
-                <div>
-                  <p className="text-sm text-gray-500">Agency ID</p>
-                  <p className="font-medium">{client.agencyId}</p>
                 </div>
               </div>
               <div className="flex items-center gap-3">

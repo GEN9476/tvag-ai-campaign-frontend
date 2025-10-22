@@ -19,7 +19,7 @@ campaignApi.interceptors.request.use((config) => {
 });
 
 export const campaignService = {
-  async getCampaigns(clientId?: number, agencyId?: string): Promise<Campaign[]> {
+  async getCampaigns(clientId?: string, agencyId?: string): Promise<Campaign[]> {
     const params = new URLSearchParams();
     if (clientId) params.append('clientId', clientId.toString());
     if (agencyId) params.append('agencyId', agencyId);
@@ -28,7 +28,7 @@ export const campaignService = {
     return response.data.items || response.data;
   },
 
-  async getCampaign(id: number): Promise<Campaign> {
+  async getCampaign(id: string): Promise<Campaign> {
     const response = await campaignApi.get(`/${id}`);
     return response.data.campaign || response.data;
   },
@@ -38,16 +38,16 @@ export const campaignService = {
     return response.data.campaign || response.data;
   },
 
-  async updateCampaign(id: number, campaignData: UpdateCampaignRequest): Promise<Campaign> {
+  async updateCampaign(id: string, campaignData: UpdateCampaignRequest): Promise<Campaign> {
     const response = await campaignApi.put(`/${id}`, campaignData);
     return response.data.campaign || response.data;
   },
 
-  async deleteCampaign(id: number): Promise<void> {
+  async deleteCampaign(id: string): Promise<void> {
     await campaignApi.delete(`/${id}`);
   },
 
-  async getAvailableICPs(clientId: number): Promise<CampaignICPSelection[]> {
+  async getAvailableICPs(clientId: string): Promise<CampaignICPSelection[]> {
     const response = await campaignApi.get(`/available-icps/${clientId}`);
     return response.data.icps || response.data;
   },
@@ -57,12 +57,12 @@ export const campaignService = {
     return response.data.accounts || response.data;
   },
 
-  async selectCampaignICPs(campaignId: number, icpIds: number[]): Promise<Campaign> {
+  async selectCampaignICPs(campaignId: string, icpIds: string[]): Promise<Campaign> {
     const response = await campaignApi.post(`/${campaignId}/select-icps`, { icpIds });
     return response.data.campaign || response.data;
   },
 
-  async selectEmailAccounts(campaignId: number, accountIds: number[]): Promise<Campaign> {
+  async selectEmailAccounts(campaignId: string, accountIds: string[]): Promise<Campaign> {
     const response = await campaignApi.post(`/${campaignId}/select-accounts`, { accountIds });
     return response.data.campaign || response.data;
   },
@@ -72,14 +72,14 @@ export const campaignService = {
     return response.data;
   },
 
-  // Mock SmartLead integration
+  
   async getSmartLeadAccounts(): Promise<EmailAccount[]> {
-    //mock data
+    
     return new Promise((resolve) => {
       setTimeout(() => {
         resolve([
           {
-            id: 1,
+            id: '1',
             email: 'john.doe@company.com',
             status: 'available',
             dailyLimit: 20,
@@ -88,7 +88,7 @@ export const campaignService = {
             smartLeadId: 'sl_001'
           },
           {
-            id: 2,
+            id: '2',
             email: 'jane.smith@company.com',
             status: 'available',
             dailyLimit: 20,
@@ -97,7 +97,7 @@ export const campaignService = {
             smartLeadId: 'sl_002'
           },
           {
-            id: 3,
+            id: '3',
             email: 'mike.wilson@company.com',
             status: 'available',
             dailyLimit: 20,
@@ -106,7 +106,7 @@ export const campaignService = {
             smartLeadId: 'sl_003'
           },
           {
-            id: 4,
+            id: '4',
             email: 'sarah.jones@company.com',
             status: 'in_use',
             dailyLimit: 20,
@@ -115,7 +115,7 @@ export const campaignService = {
             smartLeadId: 'sl_004'
           },
           {
-            id: 5,
+            id: '5',
             email: 'david.brown@company.com',
             status: 'available',
             dailyLimit: 20,
@@ -124,7 +124,7 @@ export const campaignService = {
             smartLeadId: 'sl_005'
           },
           {
-            id: 6,
+            id: '6',
             email: 'lisa.davis@company.com',
             status: 'suspended',
             dailyLimit: 20,
@@ -133,7 +133,7 @@ export const campaignService = {
             smartLeadId: 'sl_006'
           },
           {
-            id: 7,
+            id: '7',
             email: 'tom.miller@company.com',
             status: 'available',
             dailyLimit: 20,
@@ -142,7 +142,7 @@ export const campaignService = {
             smartLeadId: 'sl_007'
           },
           {
-            id: 8,
+            id: '8',
             email: 'amy.garcia@company.com',
             status: 'available',
             dailyLimit: 20,

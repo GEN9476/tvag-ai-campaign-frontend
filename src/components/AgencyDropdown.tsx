@@ -63,7 +63,7 @@ const AgencyDropdown: React.FC<AgencyDropdownProps> = ({
         <option value="">{placeholder}</option>
         {agencies.map((agency) => (
           <option key={agency.id} value={agency.id}>
-            {agency.username} - {agency.name}
+             {agency.name}
           </option>
         ))}
       </select>

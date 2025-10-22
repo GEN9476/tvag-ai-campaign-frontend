@@ -30,7 +30,7 @@ const ICPReview = () => {
   const fetchICP = async () => {
     try {
       setLoading(true);
-      const data = await icpService.getICP(parseInt(icpId!));
+      const data = await icpService.getICP(icpId || '');
       setICP(data);
     } catch (err) {
       setError('Failed to fetch ICP details');

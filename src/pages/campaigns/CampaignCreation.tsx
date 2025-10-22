@@ -55,7 +55,7 @@ const CampaignCreation = () => {
     }
   };
 
-  const fetchICPs = async (clientId: number) => {
+  const fetchICPs = async (clientId: string) => {
     try {
       const data = await icpService.getICPs(clientId);
       setICPs(data);
@@ -130,8 +130,7 @@ const CampaignCreation = () => {
             endDate: data.endDate,
             channels: selectedChannels
           },
-          campaignId: createdCampaign.id, // Pass the real campaign ID
-          // Pass client and ICP details for display on next pages
+          campaignId: createdCampaign.id,
           client: clients.find(c => c.id === data.clientId),
           icp: icps.find(i => i.id === data.icpId)
         }
@@ -221,7 +220,7 @@ const CampaignCreation = () => {
                 <option value="">Select an ICP</option>
                 {icps.map((icp) => (
                   <option key={icp.id} value={icp.id}>
-                    ICP #{icp.id} - {icp.description.substring(0, 50)}...
+                    ICP # {icp.description.substring(0, 50)}...
                   </option>
                 ))}
               </select>

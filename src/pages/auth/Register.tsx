@@ -16,9 +16,9 @@ interface RegisterFormData {
   agreeToTerms: boolean;
   role: string;
   registrationType: 'new_agency' | 'existing_agency';
-  agencyName: string;            // For new agency registration
-  username: string;              // For new agency registration
-  agencyId: string;              // For existing agency selection
+  agencyName: string;            
+  agencyUsername: string;        
+  agencyId: string;    
 }
 
 const Register: React.FC = () => {
@@ -47,7 +47,7 @@ const Register: React.FC = () => {
           data.lastName,
           data.role || 'user',
           data.agencyName,
-          data.username
+          data.agencyUsername
         );
       } else {
         await userService.registerWithExistingAgency(
@@ -86,7 +86,6 @@ const Register: React.FC = () => {
           </p>
         </div>
       </div>
-
       <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
         <div className="bg-white py-8 px-4 shadow sm:rounded-lg sm:px-10">
           <form className="space-y-6" onSubmit={handleSubmit(onSubmit)}>
@@ -317,12 +316,12 @@ const Register: React.FC = () => {
                 </div>
 
                 <div>
-                  <label htmlFor="username" className="block text-sm font-medium text-gray-700">
+                  <label htmlFor="agencyUsername" className="block text-sm font-medium text-gray-700">
                     Agency Username *
                   </label>
                   <div className="mt-1">
                     <input
-                      {...register('username', {
+                      {...register('agencyUsername', {
                         required: registrationType === 'new_agency' ? 'Username is required' : false,
                         minLength: {
                           value: 3,
@@ -341,8 +340,8 @@ const Register: React.FC = () => {
                   <p className="mt-1 text-xs text-gray-500">
                     This username will be displayed in agency selection dropdowns
                   </p>
-                  {errors.username && (
-                    <p className="mt-1 text-sm text-red-600">{errors.username.message}</p>
+                  {errors.agencyUsername && (
+                    <p className="mt-1 text-sm text-red-600">{errors.agencyUsername.message}</p>
                   )}
                 </div>
               </>

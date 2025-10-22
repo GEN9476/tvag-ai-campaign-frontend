@@ -27,10 +27,10 @@ const ClientList = () => {
     }
   };
 
-  const handleDelete = async (id: number) => {
+  const handleDelete = async (id: string) => {
     if (window.confirm('Are you sure you want to delete this client?')) {
       try {
-        await clientService.deleteClient(id);
+        await clientService.deleteClient(id.toString());
         setClients(clients.filter(client => client.id !== id));
       } catch (err) {
         setError('Failed to delete client');

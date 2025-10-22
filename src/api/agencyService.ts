@@ -28,7 +28,7 @@ export interface Agency {
 export const agencyService = {
   async getAgencies(): Promise<Agency[]> {
     const response = await agencyApi.get('/');
-    return response.data.agencies || response.data;
+    return response.data.items || response.data;
   },
 
   async getAgency(id: string): Promise<Agency> {

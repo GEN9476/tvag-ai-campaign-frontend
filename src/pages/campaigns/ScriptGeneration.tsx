@@ -14,7 +14,7 @@ const ScriptGeneration = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const [campaignData, setCampaignData] = useState<CampaignData | null>(null);
-  const [realCampaignId, setRealCampaignId] = useState<number | null>(null);
+  const [realCampaignId, setRealCampaignId] = useState<string | undefined>(undefined);
   const [client, setClient] = useState<Client | null>(null);
   const [icp, setICP] = useState<ICP | null>(null);
   const [selectedEmailAccounts, setSelectedEmailAccounts] = useState<EmailAccount[]>([]);
@@ -64,7 +64,7 @@ const ScriptGeneration = () => {
       setError(null);
 
       const scriptData = await campaignService.generateScript({
-        campaignId: realCampaignId || 0,
+        campaignId: realCampaignId || '0',
         icpId: campaignData.icpId,
         clientId: campaignData.clientId,
         campaignGoal: campaignData.campaignGoal,

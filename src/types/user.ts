@@ -22,7 +22,7 @@ export interface RegisterRequest {
   lastName: string;
   role: string;
   agencyName: string;            
-  username: string;              
+  agencyUsername: string;
 }
 
 export interface LoginResponse {

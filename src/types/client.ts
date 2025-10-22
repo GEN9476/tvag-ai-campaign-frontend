@@ -1,5 +1,5 @@
 export interface Client {
-  id: number;
+  id:   string;
   name: string;
   agencyId: string;
   company: string;
@@ -30,7 +30,7 @@ export interface CreateClientRequest {
 }
 
 export interface UpdateClientRequest extends Partial<CreateClientRequest> {
-  id: number;
+  id: string;
 }
 
 export interface ClientListResponse {

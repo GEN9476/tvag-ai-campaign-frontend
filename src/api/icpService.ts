@@ -19,7 +19,7 @@ icpApi.interceptors.request.use((config) => {
 });
 
 export const icpService = {
-  async getICPs(clientId?: number, agencyId?: string): Promise<ICP[]> {
+  async getICPs(clientId?: string, agencyId?: string): Promise<ICP[]> {
     const params = new URLSearchParams();
     if (clientId) params.append('clientId', clientId.toString());
     if (agencyId) params.append('agencyId', agencyId);
@@ -27,12 +27,12 @@ export const icpService = {
     const response = await icpApi.get(`/?${params.toString()}`);
     return response.data.items;
   },
-  async getICPsByClient(clientId: number): Promise<ICP[]> {
+  async getICPsByClient(clientId: string): Promise<ICP[]> {
     const response = await icpApi.get(`/?clientId=${clientId}`);
     return response.data.items;
   },
 
-  async getICP(id: number): Promise<ICP> {
+  async getICP(id: string): Promise<ICP> {
     const response = await icpApi.get(`/${id}`);
     return response.data.icp;
   },
@@ -42,12 +42,12 @@ export const icpService = {
     return response.data.icp;
   },
 
-  async updateICP(id: number, icpData: UpdateICPRequest): Promise<ICP> {
+  async updateICP(id: string, icpData: UpdateICPRequest): Promise<ICP> {
     const response = await icpApi.put(`/${id}`, icpData);
     return response.data.icp;
   },
 
-  async deleteICP(id: number): Promise<void> {
+  async deleteICP(id: string): Promise<void> {
     await icpApi.delete(`/${id}`);
   },
 
@@ -56,17 +56,17 @@ export const icpService = {
     return response.data;
   },
 
-  async reviseICP(icpId: number, revisionRequest: RevisionRequest): Promise<ICPRevisionResponse> {
+  async reviseICP(icpId: string, revisionRequest: RevisionRequest): Promise<ICPRevisionResponse> {
     const response = await icpApi.put(`/${icpId}/revise`, revisionRequest);
     return response.data;
   },
 
-  async approveICP(icpId: number): Promise<ICP> {
+  async approveICP(icpId: string): Promise<ICP> {
     const response = await icpApi.put(`/${icpId}/approve`);
     return response.data.icp;
   },
 
-  async rejectICP(icpId: number): Promise<void> {
+  async rejectICP(icpId: string): Promise<void> {
     await icpApi.delete(`/${icpId}`);
   },
 };

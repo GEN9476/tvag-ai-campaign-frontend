@@ -11,7 +11,7 @@ const CampaignConfirmation = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const [campaignData, setCampaignData] = useState<CampaignData | null>(null);
-  const [realCampaignId, setRealCampaignId] = useState<number | null>(null);
+  const [realCampaignId, setRealCampaignId] = useState<string | undefined>(undefined);
   const [client, setClient] = useState<Client | null>(null);
   const [icp, setICP] = useState<ICP | null>(null);
   const [generatedScript, setGeneratedScript] = useState<ScriptGenerationResponse | null>(null);

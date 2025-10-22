@@ -24,7 +24,7 @@ export const clientService = {
     return response.data.items || response.data;
   },
 
-  async getClient(id: number): Promise<Client> {
+  async getClient(id: string): Promise<Client> {
     const response = await clientApi.get(`/${id}`);
     return response.data.client || response.data;
   },
@@ -34,12 +34,12 @@ export const clientService = {
     return response.data.client || response.data;
   },
 
-  async updateClient(id: number, clientData: UpdateClientRequest): Promise<Client> {
+  async updateClient(id: string, clientData: UpdateClientRequest): Promise<Client> {
     const response = await clientApi.put(`/${id}`, clientData);
     return response.data.client || response.data;
   },
 
-  async deleteClient(id: number): Promise<void> {
+  async deleteClient(id: string): Promise<void> {
     await clientApi.delete(`/${id}`);
   },
 };

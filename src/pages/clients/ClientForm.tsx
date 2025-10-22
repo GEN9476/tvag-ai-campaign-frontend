@@ -31,7 +31,7 @@ const ClientForm = () => {
   const fetchClient = async (clientId: string) => {
     try {
       setInitialLoading(true);
-      const client = await clientService.getClient(parseInt(clientId));
+      const client = await clientService.getClient(clientId);
       reset({
         name: client.name,
         agencyId: client.agencyId,
@@ -58,7 +58,7 @@ const ClientForm = () => {
       setLoading(true);
       const clientData = { ...data, agencyId: selectedAgencyId };
       if (isEdit && id) {
-        await clientService.updateClient(parseInt(id), { ...clientData, id: parseInt(id) });
+        await clientService.updateClient(id, { ...clientData, id: id || '0' });
       } else {
         await clientService.createClient(clientData);
       }
@@ -230,6 +230,29 @@ const ClientForm = () => {
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                 placeholder="Any additional context about the client"
               />
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Max Campaigns *
+              </label>
+              <input
+                {...register('maxCampaigns', { 
+                  required: 'Max campaigns is required',
+                  valueAsNumber: true,
+                  min: {
+                    value: 0,
+                    message: 'Max campaigns must be 0 or greater'
+                  }
+                })}
+                type="number"
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                placeholder="Enter maximum number of campaigns"
+                min="0"
+              />
+              {errors.maxCampaigns && (
+                <p className="mt-1 text-sm text-red-600">{errors.maxCampaigns.message}</p>
+              )}
             </div>
           </div>
         </div>

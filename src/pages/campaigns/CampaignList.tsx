@@ -29,7 +29,7 @@ const CampaignList = () => {
     }
   };
 
-  // const handleStatusChange = async (campaignId: number, newStatus: string) => {
+  // const handleStatusChange = async (campaignId: string, newStatus: string) => {
   //   try {
   //     await campaignService.updateCampaign(campaignId, { status: newStatus });
   //     setCampaigns(campaigns.map(campaign => 
@@ -43,7 +43,7 @@ const CampaignList = () => {
   //   }
   // };
 
-  const handleDelete = async (campaignId: number) => {
+  const handleDelete = async (campaignId: string) => {
     if (!window.confirm('Are you sure you want to delete this campaign?')) {
       return;
     }

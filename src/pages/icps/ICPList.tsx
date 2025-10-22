@@ -24,8 +24,8 @@ const ICPList = () => {
     try {
       setLoading(true);
       const [icpsData, clientData] = await Promise.all([
-        icpService.getICPsByClient(parseInt(clientId!)),
-        clientService.getClient(parseInt(clientId!))
+        icpService.getICPsByClient(clientId || ''),
+        clientService.getClient(clientId || '')
       ]);
       setICPs(icpsData);
       setClient(clientData);

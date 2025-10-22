@@ -37,10 +37,8 @@ const ICPGeneration = () => {
   const fetchClient = async () => {
     try {
       setLoading(true);
-      const data = await clientService.getClient(parseInt(clientId!));
+      const data = await clientService.getClient(clientId || '');
       setClient(data);
-      
-      // Fetch existing ICPs count for guardrails
       const existingICPs = await icpService.getICPsByClient(data.id);
       setExistingICPsCount(existingICPs.length);
       
@@ -102,7 +100,7 @@ ${data.additionalContext ? `Additional Context: ${data.additionalContext}` : ''}
       setError(null);
 
       const result = await icpService.generateICP({
-        clientId: parseInt(clientId),
+        clientId: clientId,
         agencyId: client.agencyId,
         numberOfICPs: numberOfICPs,
         industry: client.industry,

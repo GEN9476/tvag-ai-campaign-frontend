@@ -1,13 +1,13 @@
 export interface Campaign {
-  id: number;
+  id: string;
   name: string;
   status: 'draft' | 'active' | 'paused' | 'completed';
-  clientId: number;
+  clientId: string;
   agencyId: string;
   createdAt: string;
   updatedAt: string;
   channels: MarketingChannel[];
-  selectedICPs: number[];
+  selectedICPs: string[];
   emailAccounts: EmailAccount[];
   scripts: EmailScript[];
 }
@@ -21,7 +21,7 @@ export interface MarketingChannel {
 }
 
 export interface EmailAccount {
-  id: number;
+  id: string;
   email: string;
   status: 'available' | 'in_use' | 'suspended';
   dailyLimit: number;
@@ -39,8 +39,8 @@ export interface EmailAccountSelection {
 }
 
 export interface EmailScript {
-  id: number;
-  icpId: number;
+  id: string;
+  icpId: string;
   subject: string;
   content: string;
   status: 'draft' | 'approved' | 'rejected';
@@ -49,9 +49,9 @@ export interface EmailScript {
 }
 
 export interface ScriptGenerationRequest {
-  campaignId: number;
-  icpId: number;
-  clientId: number;
+  campaignId: string;
+  icpId: string;
+  clientId: string;
   campaignGoal: string;
   clientContext: {
     company: string;
@@ -89,8 +89,8 @@ export interface ScriptGenerationResponse {
 
 export interface CreateCampaignRequest {
   name: string;
-  clientId: number;
-  icpId: number;
+  clientId: string;
+  icpId: string;
   campaignGoal: string;
   startDate: string;
   endDate: string;
@@ -100,12 +100,12 @@ export interface CreateCampaignRequest {
 export interface UpdateCampaignRequest {
   name?: string;
   status?: string;
-  selectedICPs?: number[];
+  selectedICPs?: string[];
   emailAccounts?: number[];
 }
 
 export interface CampaignICPSelection {
-  icpId: number;
+  icpId: string;
   icpTitle: string;
   industry: string;
   description: string;
@@ -121,8 +121,8 @@ export interface CampaignCreationStep {
 
 export interface CampaignData {
   name: string;
-  clientId: number;
-  icpId: number;
+  clientId: string;
+  icpId: string;
   campaignGoal: string;
   startDate: string;
   endDate: string;
