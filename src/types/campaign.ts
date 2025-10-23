@@ -102,6 +102,12 @@ export interface UpdateCampaignRequest {
   status?: string;
   selectedICPs?: string[];
   emailAccounts?: number[];
+  clientId?: string;
+  icpId?: string;
+  campaignGoal?: string;
+  startDate?: string;
+  endDate?: string;
+  channels?: string[];
 }
 
 export interface CampaignICPSelection {

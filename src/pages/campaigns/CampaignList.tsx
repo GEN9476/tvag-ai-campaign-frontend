@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { Plus, Play, Pause, Square, Edit, Trash2, Eye, Calendar, Users, Mail } from 'lucide-react';
+import { Plus, Play, Pause, Square, Edit, Trash2, Eye, Calendar, Users, Mail, BarChart3 } from 'lucide-react';
 import { campaignService } from '../../api/campaignService';
 import type { Campaign } from '../../types/campaign';
 import LoadingSpinner from '../../components/LoadingSpineer';
@@ -187,6 +187,13 @@ const CampaignList = () => {
                           title="View Campaign"
                         >
                           <Eye className="w-4 h-4" />
+                        </Link>
+                        <Link
+                          to={`/campaigns/${campaign.id}/analytics`}
+                          className="text-green-600 hover:text-green-900 p-1"
+                          title="View Analytics"
+                        >
+                          <BarChart3 className="w-4 h-4" />
                         </Link>
                         <Link
                           to={`/campaigns/${campaign.id}/edit`}

@@ -12,6 +12,9 @@ import ICPGeneration from './pages/icps/ICPGeneration';
 import ICPReview from './pages/icps/ICPReview';
 import CampaignList from './pages/campaigns/CampaignList';
 import CampaignCreation from './pages/campaigns/CampaignCreation';
+import CampaignDetails from './pages/campaigns/CampaignDetails';
+import CampaignEdit from './pages/campaigns/CampaignEdit';
+import CampaignAnalytics from './pages/campaigns/CampaignAnalytics';
 import EmailAccountSelection from './pages/campaigns/EmailAccountSelection';
 import ScriptGeneration from './pages/campaigns/ScriptGeneration';
 import CampaignConfirmation from './pages/campaigns/CampaignConfirmation';
@@ -84,26 +87,41 @@ function App() {
                 <CampaignList />
               </AppLayout>
             } />
-                    <Route path="/campaigns/new" element={
-                      <AppLayout>
-                        <CampaignCreation />
-                      </AppLayout>
-                    } />
-                    <Route path="/campaigns/new/accounts" element={
-                      <AppLayout>
-                        <EmailAccountSelection />
-                      </AppLayout>
-                    } />
-                    <Route path="/campaigns/new/script" element={
-                      <AppLayout>
-                        <ScriptGeneration />
-                      </AppLayout>
-                    } />
-                    <Route path="/campaigns/new/confirm" element={
-                      <AppLayout>
-                        <CampaignConfirmation />
-                      </AppLayout>
-                    } />
+            <Route path="/campaigns/new" element={
+              <AppLayout>
+                <CampaignCreation />
+              </AppLayout>
+            } />
+            <Route path="/campaigns/new/accounts" element={
+              <AppLayout>
+                <EmailAccountSelection />
+              </AppLayout>
+            } />
+            <Route path="/campaigns/new/script" element={
+              <AppLayout>
+                <ScriptGeneration />
+              </AppLayout>
+            } />
+            <Route path="/campaigns/new/confirm" element={
+              <AppLayout>
+                <CampaignConfirmation />
+              </AppLayout>
+            } />
+            <Route path="/campaigns/:id" element={
+              <AppLayout>
+                <CampaignDetails />
+              </AppLayout>
+            } />
+            <Route path="/campaigns/:id/edit" element={
+              <AppLayout>
+                <CampaignEdit />
+              </AppLayout>
+            } />
+            <Route path="/campaigns/:id/analytics" element={
+              <AppLayout>
+                <CampaignAnalytics />
+              </AppLayout>
+            } />
           </Route>
         </Routes>
       </Router>
