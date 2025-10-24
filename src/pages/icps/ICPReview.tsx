@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
-import { ArrowLeft, Edit, CheckCircle, XCircle, MessageSquare, Save, Loader2 } from 'lucide-react';
+import { ArrowLeft, Edit, CheckCircle, XCircle, MessageSquare, Save, Loader2, Users, ToggleLeft, ToggleRight } from 'lucide-react';
 import { icpService } from '../../api/icpService';
-import type { ICP } from '../../types/icp';
+import type { ICP, BatchICPRevisionResponse } from '../../types/icp';
 import LoadingSpinner from '../../components/LoadingSpineer';
 
 const ICPReview = () => {
@@ -10,6 +10,10 @@ const ICPReview = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const [icp, setICP] = useState<ICP | null>(null);
+  const [availableICPs, setAvailableICPs] = useState<ICP[]>([]);
+  const [selectedICPs, setSelectedICPs] = useState<string[]>([]);
+  const [batchResults, setBatchResults] = useState<BatchICPRevisionResponse | null>(null);
+  const [batchMode, setBatchMode] = useState(false);
   const [loading, setLoading] = useState(true);
   const [editing, setEditing] = useState(false);
   const [editInstructions, setEditInstructions] = useState('');
@@ -25,7 +29,12 @@ const ICPReview = () => {
       setICP(generatedICPs[0]);
       setLoading(false);
     }
-  }, [icpId, generatedICPs, fromGeneration]);
+    
+    // Fetch available ICPs for batch mode
+    if (clientId) {
+      fetchAvailableICPs();
+    }
+  }, [icpId, generatedICPs, fromGeneration, clientId]);
 
   const fetchICP = async () => {
     try {
@@ -40,23 +49,104 @@ const ICPReview = () => {
     }
   };
 
+  const fetchAvailableICPs = async () => {
+    try {
+      const data = await icpService.getICPsByClient(clientId || '');
+      setAvailableICPs(data);
+    
+      if (icp) {
+        setSelectedICPs([icp.id]);
+      }
+    } catch (err) {
+      console.error('Error fetching available ICPs:', err);
+    }
+  };
+
   const handleUpdate = async () => {
-    if (!icp || !editInstructions.trim()) return;
+    if (!editInstructions.trim()) return;
 
     try {
       setConversationalLoading(true);
-      const updatedICP = await icpService.reviseICP(icp.id, {
-        revisionRequest: editInstructions
-      });
-      setICP(updatedICP.icp);
+      setError(null);
+
+      if (batchMode) {
+        // Batch mode - revise multiple ICPs
+        if (selectedICPs.length === 0) {
+          setError('Please select at least one ICP for batch revision');
+          return;
+        }
+
+        const revisionRequests = selectedICPs.map(icpId => ({
+          icpId: icpId,
+          revisionRequest: editInstructions
+        }));
+
+        const batchResponse = await icpService.reviseICPsBatch(revisionRequests);
+        setBatchResults(batchResponse);
+        
+        // Update the available ICPs with revised data
+        const updatedICPs = availableICPs.map(availableICP => {
+          const revisedICP = batchResponse.icps.find((result: any) => result.icp.id === availableICP.id);
+          return revisedICP ? revisedICP.icp : availableICP;
+        });
+        setAvailableICPs(updatedICPs);
+        
+        // Update current ICP if it was revised
+        if (icp && batchResponse.icps.find((result: any) => result.icp.id === icp.id)) {
+          const revisedICP = batchResponse.icps.find((result: any) => result.icp.id === icp.id);
+          if (revisedICP) {
+            setICP(revisedICP.icp);
+          }
+        }
+      } else {
+        // Single mode - revise one ICP
+        if (!icp) {
+          setError('ICP not found');
+          return;
+        }
+
+        const updatedICP = await icpService.reviseICP(icp.id, {
+          revisionRequest: editInstructions
+        });
+        
+        setICP(updatedICP.icp);
+        
+        // Update available ICPs
+        const updatedICPs = availableICPs.map(availableICP => 
+          availableICP.id === icp.id ? updatedICP.icp : availableICP
+        );
+        setAvailableICPs(updatedICPs);
+      }
+
       setEditInstructions('');
       setEditing(false);
-    } catch (err) {
-      setError('Failed to revise ICP. Please try again.');
-      console.error('Error revising ICP:', err);
+    } catch (err: any) {
+      setError(err?.response?.data?.message || 'Failed to revise ICP(s)');
+      console.error('Error revising ICP(s):', err);
     } finally {
       setConversationalLoading(false);
     }
+  };
+
+  const toggleBatchMode = () => {
+    setBatchMode(!batchMode);
+    setBatchResults(null);
+  };
+
+  const handleICPSelection = (icpId: string) => {
+    setSelectedICPs(prev => 
+      prev.includes(icpId) 
+        ? prev.filter(id => id !== icpId)
+        : [...prev, icpId]
+    );
+  };
+
+  const selectAllICPs = () => {
+    setSelectedICPs(availableICPs.map(icp => icp.id));
+  };
+
+  const deselectAllICPs = () => {
+    setSelectedICPs([]);
   };
 
   const handleApprove = async () => {
@@ -139,6 +229,34 @@ const ICPReview = () => {
         </div>
       )}
 
+      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4 mb-6">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2">
+              {batchMode ? (
+                <ToggleRight className="w-6 h-6 text-blue-600" />
+              ) : (
+                <ToggleLeft className="w-6 h-6 text-gray-400" />
+              )}
+              <span className="font-medium text-gray-900">Batch Revision Mode</span>
+            </div>
+            <span className="text-sm text-gray-600">
+              {batchMode ? 'Revise multiple ICPs with same instructions' : 'Revise single ICP'}
+            </span>
+          </div>
+          <button
+            onClick={toggleBatchMode}
+            className={`px-4 py-2 rounded-lg font-medium transition-colors ${
+              batchMode 
+                ? 'bg-blue-600 text-white hover:bg-blue-700' 
+                : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+            }`}
+          >
+            {batchMode ? 'Disable Batch' : 'Enable Batch'}
+          </button>
+        </div>
+      </div>
+
        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
          <div className="lg:col-span-2 space-y-6">
            <div className="bg-white rounded-lg shadow-md border border-gray-200 p-6">
@@ -162,6 +280,72 @@ const ICPReview = () => {
                 AI Revision
               </h3>
               <div className="space-y-4">
+                {batchMode && (
+                  <div className="p-4 bg-gray-50 rounded-lg">
+                    <div className="flex items-center justify-between mb-4">
+                      <h4 className="text-md font-medium text-gray-900">Select ICPs for Batch Revision</h4>
+                      <div className="flex gap-2">
+                        <button
+                          onClick={selectAllICPs}
+                          className="text-sm text-blue-600 hover:text-blue-700 font-medium"
+                        >
+                          Select All
+                        </button>
+                        <button
+                          onClick={deselectAllICPs}
+                          className="text-sm text-gray-600 hover:text-gray-700 font-medium"
+                        >
+                          Deselect All
+                        </button>
+                      </div>
+                    </div>
+                    
+                    <div className="grid gap-3 max-h-60 overflow-y-auto">
+                      {availableICPs.map((icpItem) => (
+                        <div
+                          key={icpItem.id}
+                          className={`p-3 rounded-lg border cursor-pointer transition-colors ${
+                            selectedICPs.includes(icpItem.id)
+                              ? 'border-blue-500 bg-blue-50'
+                              : 'border-gray-200 hover:border-gray-300'
+                          }`}
+                          onClick={() => handleICPSelection(icpItem.id)}
+                        >
+                          <div className="flex items-start gap-3">
+                            <input
+                              type="checkbox"
+                              checked={selectedICPs.includes(icpItem.id)}
+                              onChange={() => handleICPSelection(icpItem.id)}
+                              className="mt-1 h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+                            />
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-center gap-2 mb-1">
+                                <span className="text-sm font-medium text-gray-900">ICP #{icpItem.id}</span>
+                                <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
+                                  icpItem.status === 'approved' ? 'bg-green-100 text-green-800' :
+                                  icpItem.status === 'draft' ? 'bg-gray-100 text-gray-800' :
+                                  'bg-yellow-100 text-yellow-800'
+                                }`}>
+                                  {icpItem.status}
+                                </span>
+                              </div>
+                              <p className="text-sm text-gray-600 line-clamp-2">
+                                {icpItem.description}
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                    
+                    {selectedICPs.length === 0 && (
+                      <div className="text-center py-4 text-gray-500 text-sm">
+                        Please select at least one ICP to revise
+                      </div>
+                    )}
+                  </div>
+                )}
+                
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">
                     Revision Instructions
@@ -171,29 +355,75 @@ const ICPReview = () => {
                     onChange={(e) => setEditInstructions(e.target.value)}
                     rows={4}
                     className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                    placeholder="Describe how you'd like to revise this ICP..."
+                    placeholder={batchMode ? "Describe how you'd like to revise the selected ICPs..." : "Describe how you'd like to revise this ICP..."}
                   />
                 </div>
                  <button
                    onClick={handleUpdate}
-                   disabled={conversationalLoading || !editInstructions.trim()}
+                   disabled={conversationalLoading || !editInstructions.trim() || (batchMode && selectedICPs.length === 0)}
                    className="w-full px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 flex items-center justify-center gap-2 transition-colors"
                  >
                    {conversationalLoading ? (
                      <>
                        <Loader2 className="w-4 h-4 animate-spin" />
-                       Revising...
+                       {batchMode ? 'Revising ICPs...' : 'Revising...'}
                      </>
                    ) : (
                      <>
                        <Save className="w-4 h-4" />
-                       Revise ICP
+                       {batchMode ? `Revise ${selectedICPs.length} ICPs` : 'Revise ICP'}
                      </>
                    )}
                  </button>
               </div>
             </div>
           )}
+          
+          {batchResults && (
+            <div className="bg-white rounded-lg shadow-md border border-gray-200 p-6">
+              <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
+                <Users className="w-5 h-5" />
+                Batch Revision Results ({batchResults.totalRevised})
+              </h3>
+              
+              <div className="space-y-4">
+                {batchResults.icps.map((result, index) => {
+                  const icpData = availableICPs.find(icp => icp.id === selectedICPs[index]);
+                  return (
+                    <div key={index} className="border border-gray-200 rounded-lg p-4">
+                      <div className="flex items-center justify-between mb-3">
+                        <h4 className="font-medium text-gray-900">
+                          ICP #{icpData?.id} - {icpData?.description?.substring(0, 40)}...
+                        </h4>
+                        <div className="text-sm text-green-600 font-medium">
+                          {result.confidence}% confidence
+                        </div>
+                      </div>
+                      
+                      <div className="space-y-3">
+                        <div>
+                          <label className="block text-sm font-medium text-gray-700 mb-1">Revised Description</label>
+                          <div className="p-3 bg-gray-50 rounded-lg text-sm text-gray-900 whitespace-pre-wrap">
+                            {result.icp.description}
+                          </div>
+                        </div>
+                        
+                        {result.icp.adjustedDescription && (
+                          <div>
+                            <label className="block text-sm font-medium text-gray-700 mb-1">Adjusted Description</label>
+                            <div className="p-3 bg-gray-50 rounded-lg text-sm text-gray-900 whitespace-pre-wrap">
+                              {result.icp.adjustedDescription}
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+          
           <div className="bg-white rounded-lg shadow-md border border-gray-200 p-6">
             <h3 className="text-lg font-semibold text-gray-900 mb-4">Actions</h3>
             <div className="space-y-3">

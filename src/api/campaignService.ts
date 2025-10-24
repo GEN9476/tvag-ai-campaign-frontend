@@ -1,5 +1,5 @@
 import axios from 'axios';
-import type { Campaign, CreateCampaignRequest, UpdateCampaignRequest, CampaignICPSelection, EmailAccount, ScriptGenerationRequest, ScriptGenerationResponse, EmailAccountSelection } from '../types/campaign';
+import type { Campaign, CreateCampaignRequest, UpdateCampaignRequest, CampaignICPSelection, EmailAccount, ScriptGenerationRequest, ScriptGenerationResponse, EmailAccountSelection, BatchScriptGenerationRequest, BatchScriptGenerationResponse } from '../types/campaign';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000/api';
 
@@ -69,6 +69,11 @@ export const campaignService = {
 
   async generateScript(request: ScriptGenerationRequest): Promise<ScriptGenerationResponse> {
     const response = await campaignApi.post('/generate-script', request);
+    return response.data;
+  },
+
+  async generateScriptsBatch(requests: BatchScriptGenerationRequest[]): Promise<BatchScriptGenerationResponse> {
+    const response = await campaignApi.post('/generate-scripts-batch', { requests });
     return response.data;
   },
 

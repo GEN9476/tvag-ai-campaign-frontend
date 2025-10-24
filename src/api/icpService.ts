@@ -1,5 +1,5 @@
 import axios from 'axios';
-import type { ICP, CreateICPRequest, UpdateICPRequest, AIGenerateRequest, AIGenerateResponse, RevisionRequest, ICPRevisionResponse } from '../types/icp';
+import type { ICP, CreateICPRequest, UpdateICPRequest, AIGenerateRequest, AIGenerateResponse, RevisionRequest, ICPRevisionResponse, BatchICPRevisionRequest, BatchICPRevisionResponse } from '../types/icp';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000/api';
 
@@ -58,6 +58,11 @@ export const icpService = {
 
   async reviseICP(icpId: string, revisionRequest: RevisionRequest): Promise<ICPRevisionResponse> {
     const response = await icpApi.put(`/${icpId}/revise`, revisionRequest);
+    return response.data;
+  },
+
+  async reviseICPsBatch(revisionRequests: BatchICPRevisionRequest[]): Promise<BatchICPRevisionResponse> {
+    const response = await icpApi.post('/revise-batch', { revisionRequests });
     return response.data;
   },
 

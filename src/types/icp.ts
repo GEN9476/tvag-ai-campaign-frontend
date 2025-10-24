@@ -58,3 +58,14 @@ export interface ICPRevisionResponse {
   revisedAt: string;
   confidence: number;
 }
+
+export interface BatchICPRevisionRequest {
+  icpId: string;
+  revisionRequest: string;
+}
+
+export interface BatchICPRevisionResponse {
+  icps: ICPRevisionResponse[];
+  totalRevised: number;
+  revisedAt: string;
+}

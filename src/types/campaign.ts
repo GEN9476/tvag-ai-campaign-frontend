@@ -87,6 +87,43 @@ export interface ScriptGenerationResponse {
   suggestions: string[];
 }
 
+export interface BatchScriptGenerationRequest {
+  icpId: string;
+  clientId: string;
+  campaignGoal: string;
+  clientContext: {
+    company: string;
+    industry: string;
+    primaryOffer: string;
+    targetMarket: string;
+    website: string;
+    additionalContext?: string;
+  };
+  icpContext: {
+    description: string;
+    adjustedDescription?: string;
+    status: string;
+    version: number;
+  };
+  emailAccounts: {
+    selectedAccounts: EmailAccount[];
+    totalDailyVolume: number;
+    emailsPerICP: number;
+  };
+  campaignContext: {
+    name: string;
+    startDate: string;
+    endDate: string;
+    channels: string[];
+  };
+}
+
+export interface BatchScriptGenerationResponse {
+  scripts: ScriptGenerationResponse[];
+  totalGenerated: number;
+  generatedAt: string;
+}
+
 export interface CreateCampaignRequest {
   name: string;
   clientId: string;
