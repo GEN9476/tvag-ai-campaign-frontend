@@ -30,7 +30,6 @@ const ICPReview = () => {
       setLoading(false);
     }
     
-    // Fetch available ICPs for batch mode
     if (clientId) {
       fetchAvailableICPs();
     }
@@ -70,7 +69,7 @@ const ICPReview = () => {
       setError(null);
 
       if (batchMode) {
-        // Batch mode - revise multiple ICPs
+        
         if (selectedICPs.length === 0) {
           setError('Please select at least one ICP for batch revision');
           return;
@@ -83,23 +82,22 @@ const ICPReview = () => {
 
         const batchResponse = await icpService.reviseICPsBatch(revisionRequests);
         setBatchResults(batchResponse);
-        
-        // Update the available ICPs with revised data
-        const updatedICPs = availableICPs.map(availableICP => {
-          const revisedICP = batchResponse.icps.find((result: any) => result.icp.id === availableICP.id);
-          return revisedICP ? revisedICP.icp : availableICP;
-        });
-        setAvailableICPs(updatedICPs);
-        
-        // Update current ICP if it was revised
-        if (icp && batchResponse.icps.find((result: any) => result.icp.id === icp.id)) {
-          const revisedICP = batchResponse.icps.find((result: any) => result.icp.id === icp.id);
-          if (revisedICP) {
-            setICP(revisedICP.icp);
+        if (batchResponse?.icps && Array.isArray(batchResponse.icps)) {
+          const updatedICPs = availableICPs.map(availableICP => {
+            const revisedICP = batchResponse.icps.find((result: any) => result?.icp?.id === availableICP.id);
+            return revisedICP?.icp ? revisedICP.icp : availableICP;
+          });
+          setAvailableICPs(updatedICPs);
+          
+          
+          if (icp && batchResponse.icps.find((result: any) => result?.icp?.id === icp.id)) {
+            const revisedICP = batchResponse.icps.find((result: any) => result?.icp?.id === icp.id);
+            if (revisedICP?.icp) {
+              setICP(revisedICP.icp);
+            }
           }
         }
       } else {
-        // Single mode - revise one ICP
         if (!icp) {
           setError('ICP not found');
           return;
@@ -111,7 +109,7 @@ const ICPReview = () => {
         
         setICP(updatedICP.icp);
         
-        // Update available ICPs
+        
         const updatedICPs = availableICPs.map(availableICP => 
           availableICP.id === icp.id ? updatedICP.icp : availableICP
         );
@@ -387,39 +385,45 @@ const ICPReview = () => {
               </h3>
               
               <div className="space-y-4">
-                {batchResults.icps.map((result, index) => {
-                  const icpData = availableICPs.find(icp => icp.id === selectedICPs[index]);
-                  return (
-                    <div key={index} className="border border-gray-200 rounded-lg p-4">
-                      <div className="flex items-center justify-between mb-3">
-                        <h4 className="font-medium text-gray-900">
-                          ICP #{icpData?.id} - {icpData?.description?.substring(0, 40)}...
-                        </h4>
-                        <div className="text-sm text-green-600 font-medium">
-                          {result.confidence}% confidence
-                        </div>
-                      </div>
-                      
-                      <div className="space-y-3">
-                        <div>
-                          <label className="block text-sm font-medium text-gray-700 mb-1">Revised Description</label>
-                          <div className="p-3 bg-gray-50 rounded-lg text-sm text-gray-900 whitespace-pre-wrap">
-                            {result.icp.description}
+                {batchResults.icps && batchResults.icps.length > 0 ? (
+                  batchResults.icps.map((result, index) => {
+                    const icpData = availableICPs.find(icp => icp.id === selectedICPs[index]);
+                    return (
+                      <div key={index} className="border border-gray-200 rounded-lg p-4">
+                        <div className="flex items-center justify-between mb-3">
+                          <h4 className="font-medium text-gray-900">
+                            ICP #{icpData?.id || 'Unknown'} - {icpData?.description?.substring(0, 40) || 'No description available'}...
+                          </h4>
+                          <div className="text-sm text-green-600 font-medium">
+                            {result?.confidence || 0}% confidence
                           </div>
                         </div>
                         
-                        {result.icp.adjustedDescription && (
+                        <div className="space-y-3">
                           <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-1">Adjusted Description</label>
+                            <label className="block text-sm font-medium text-gray-700 mb-1">Revised Description</label>
                             <div className="p-3 bg-gray-50 rounded-lg text-sm text-gray-900 whitespace-pre-wrap">
-                              {result.icp.adjustedDescription}
+                              {result?.icp?.description || 'No description available'}
                             </div>
                           </div>
-                        )}
+                          
+                          {result?.icp?.adjustedDescription && (
+                            <div>
+                              <label className="block text-sm font-medium text-gray-700 mb-1">Adjusted Description</label>
+                              <div className="p-3 bg-gray-50 rounded-lg text-sm text-gray-900 whitespace-pre-wrap">
+                                {result.icp.adjustedDescription}
+                              </div>
+                            </div>
+                          )}
+                        </div>
                       </div>
-                    </div>
-                  );
-                })}
+                    );
+                  })
+                ) : (
+                  <div className="text-center py-4 text-gray-500">
+                    No revision results available
+                  </div>
+                )}
               </div>
             </div>
           )}
