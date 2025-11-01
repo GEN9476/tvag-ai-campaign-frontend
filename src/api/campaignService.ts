@@ -1,5 +1,23 @@
 import axios from 'axios';
-import type { Campaign, CreateCampaignRequest, UpdateCampaignRequest, CampaignICPSelection, EmailAccount, ScriptGenerationRequest, ScriptGenerationResponse, EmailAccountSelection, BatchScriptGenerationRequest, BatchScriptGenerationResponse } from '../types/campaign';
+import type { 
+  Campaign, 
+  CreateCampaignRequest, 
+  UpdateCampaignRequest, 
+  CampaignICPSelection, 
+  EmailAccount, 
+  ScriptGenerationRequest, 
+  ScriptGenerationResponse, 
+  EmailAccountSelection, 
+  BatchScriptGenerationRequest, 
+  BatchScriptGenerationResponse,
+  DataNeedStatement,
+  DataGapAnalysis,
+  DataRequirementsResponse,
+  CampaignReviewResponse,
+  LaunchCampaignResponse,
+  SmartLeadSearchCriteria,
+  SmartLeadSearchResult
+} from '../types/campaign';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000/api';
 
@@ -171,5 +189,50 @@ export const campaignService = {
       emailsPerICP,
       icpCount
     };
+  },
+
+ 
+
+ 
+  async calculateDataNeeds(
+    campaignId: string,
+    constraints: {
+      budget?: number;
+      dailySendLimit: number;
+      totalCampaignGoal: number;
+    }
+  ): Promise<DataNeedStatement> {
+    const response = await campaignApi.post(`/${campaignId}/calculate-data-needs`, constraints);
+    return response.data.statement as DataNeedStatement;
+  },
+
+ 
+  async analyzeDataGap(campaignId: string, icpId: string): Promise<DataGapAnalysis> {
+    const response = await campaignApi.post(`/${campaignId}/${icpId}/analyze-data-gap`);
+    return response.data.gapAnalysis as DataGapAnalysis;
+  },
+
+ 
+  async getDataRequirements(campaignId: string): Promise<DataRequirementsResponse> {
+    const response = await campaignApi.get(`/${campaignId}/data-requirements`);
+    return response.data.requirements as DataRequirementsResponse;
+  },
+
+ 
+  async getCampaignReview(campaignId: string): Promise<CampaignReviewResponse> {
+    const response = await campaignApi.get(`/${campaignId}/review`);
+    return response.data.review as CampaignReviewResponse;
+  },
+
+ 
+  async launchCampaign(campaignId: string): Promise<LaunchCampaignResponse> {
+    const response = await campaignApi.post(`/${campaignId}/launch`);
+    return response.data as LaunchCampaignResponse;
+  },
+
+
+  async searchSmartLead(criteria: SmartLeadSearchCriteria & { description?: string }): Promise<SmartLeadSearchResult> {
+    const response = await campaignApi.post('/search-smartlead', criteria);
+    return response.data.result as SmartLeadSearchResult;
   },
 };
