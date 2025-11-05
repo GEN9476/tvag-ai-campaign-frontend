@@ -1,9 +1,11 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { ArrowLeft, Mail, CheckCircle, AlertCircle, Calculator, Users } from 'lucide-react';
+import { ArrowLeft, Mail, CheckCircle, AlertCircle, Calculator, Users, ChevronLeft, ChevronRight, Loader2 } from 'lucide-react';
 import { campaignService } from '../../api/campaignService';
 import type { EmailAccount, EmailAccountSelection, CampaignData } from '../../types/campaign';
 import LoadingSpinner from '../../components/LoadingSpineer';
+
+const ITEMS_PER_PAGE = 15;
 
 const EmailAccountSelection = () => {
   const navigate = useNavigate();
@@ -14,7 +16,14 @@ const EmailAccountSelection = () => {
   const [selectedAccounts, setSelectedAccounts] = useState<EmailAccount[]>([]);
   const [volumeCalculation, setVolumeCalculation] = useState<EmailAccountSelection | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [pagination, setPagination] = useState({
+    total: 0,
+    limit: ITEMS_PER_PAGE,
+    offset: 0,
+    hasMore: false
+  });
 
   useEffect(() => {
     if (location.state?.campaignData) {
@@ -25,17 +34,65 @@ const EmailAccountSelection = () => {
       navigate('/campaigns/new');
     }
   }, [location.state, navigate]);
+  
+  useEffect(() => {
+    if (selectedAccounts.length > 0) {
+      const calculation = campaignService.calculateEmailVolume(selectedAccounts, 1);
+      setVolumeCalculation(calculation);
+    } else {
+      setVolumeCalculation(null);
+    }
+  }, [selectedAccounts]);
 
-  const fetchEmailAccounts = async () => {
+  const fetchEmailAccounts = async (offset: number = 0, append: boolean = false) => {
     try {
-      setLoading(true);
-      const accounts = await campaignService.getSmartLeadAccounts();
-      setEmailAccounts(accounts);
+      if (append) {
+        setLoadingMore(true);
+      } else {
+        setLoading(true);
+      }
+      setError(null);
+      
+      const response = await campaignService.getSmartLeadAccounts({
+        limit: ITEMS_PER_PAGE,
+        offset: offset
+      });
+      
+      if (append) {
+        setEmailAccounts(prev => [...prev, ...response.accounts]);
+      } else {
+        setEmailAccounts(response.accounts);
+      }
+      
+      setPagination({
+        total: response.total,
+        limit: response.limit,
+        offset: response.offset,
+        hasMore: response.hasMore
+      });
     } catch (err: any) {
       setError('Failed to fetch email accounts from SmartLead');
       console.error('Error fetching email accounts:', err);
     } finally {
       setLoading(false);
+      setLoadingMore(false);
+    }
+  };
+
+  const handleLoadMore = () => {
+    if (pagination.hasMore && !loadingMore) {
+      fetchEmailAccounts(pagination.offset + pagination.limit, true);
+    }
+  };
+
+  const handlePreviousPage = () => {
+    const newOffset = Math.max(0, pagination.offset - pagination.limit);
+    fetchEmailAccounts(newOffset, false);
+  };
+
+  const handleNextPage = () => {
+    if (pagination.hasMore) {
+      fetchEmailAccounts(pagination.offset + pagination.limit, false);
     }
   };
 
@@ -44,26 +101,27 @@ const EmailAccountSelection = () => {
 
     setSelectedAccounts(prev => {
       const isSelected = prev.some(acc => acc.id === account.id);
-      let newSelection;
       
       if (isSelected) {
-        newSelection = prev.filter(acc => acc.id !== account.id);
+        return prev.filter(acc => acc.id !== account.id);
       } else {
-        newSelection = [...prev, { ...account, isSelected: true }];
+        return [...prev, { ...account, isSelected: true }];
       }
-      const calculation = campaignService.calculateEmailVolume(newSelection, 1); // Assuming 1 ICP for now
-      setVolumeCalculation(calculation);
-      
-      return newSelection;
     });
+    
   };
 
-  const handleSelectAllAvailable = () => {
-    const availableAccounts = emailAccounts.filter(account => account.status === 'available');
-    setSelectedAccounts(availableAccounts.map(acc => ({ ...acc, isSelected: true })));
+  const handleSelectAllAvailable = async () => {
     
-    const calculation = campaignService.calculateEmailVolume(availableAccounts, 1);
-    setVolumeCalculation(calculation);
+    const availableAccounts = emailAccounts.filter(account => account.status === 'available');
+    const newSelectedAccounts = availableAccounts.map(acc => ({ ...acc, isSelected: true }));
+    
+    
+    setSelectedAccounts(prev => {
+      const existingIds = new Set(prev.map(acc => acc.id));
+      const uniqueNew = newSelectedAccounts.filter(acc => !existingIds.has(acc.id));
+      return [...prev, ...uniqueNew];
+    });
   };
 
   const handleDeselectAll = () => {
@@ -206,6 +264,12 @@ const EmailAccountSelection = () => {
               </button>
             </div>
             
+            {emailAccounts.length > 0 && (
+              <div className="mb-4 text-sm text-gray-600">
+                Showing {pagination.offset + 1}-{Math.min(pagination.offset + emailAccounts.length, pagination.total)} of {pagination.total} accounts
+              </div>
+            )}
+            
             <div className="space-y-3">
               {emailAccounts.map((account) => (
                 <div
@@ -257,18 +321,62 @@ const EmailAccountSelection = () => {
                 </div>
               ))}
             </div>
+            {pagination.total > 0 && (
+              <div className="mt-6 flex items-center justify-between border-t border-gray-200 pt-4">
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={handlePreviousPage}
+                    disabled={pagination.offset === 0 || loading || loadingMore}
+                    className="px-3 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1"
+                  >
+                    <ChevronLeft className="w-4 h-4" />
+                    Previous
+                  </button>
+                  
+                  <span className="text-sm text-gray-600 px-4">
+                    Page {Math.floor(pagination.offset / pagination.limit) + 1} of {Math.ceil(pagination.total / pagination.limit)}
+                  </span>
+                  
+                  <button
+                    onClick={handleNextPage}
+                    disabled={!pagination.hasMore || loading || loadingMore}
+                    className="px-3 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1"
+                  >
+                    Next
+                    <ChevronRight className="w-4 h-4" />
+                  </button>
+                </div>
+                
+                {pagination.hasMore && (
+                  <button
+                    onClick={handleLoadMore}
+                    disabled={loadingMore}
+                    className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+                  >
+                    {loadingMore ? (
+                      <>
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                        Loading...
+                      </>
+                    ) : (
+                      'Load More'
+                    )}
+                  </button>
+                )}
+              </div>
+            )}
             
-            {selectedAccounts.length === 0 && (
-              <div className="text-center py-8">
+            {emailAccounts.length === 0 && !loading && (
+              <div className="text-center py-8 text-gray-500">
+                No email accounts found
+              </div>
+            )}
+            
+            {emailAccounts.length > 0 && selectedAccounts.length === 0 && (
+              <div className="text-center py-8 mt-4 border-t border-gray-200 pt-8">
                 <Users className="w-12 h-12 text-gray-400 mx-auto mb-4" />
                 <h3 className="text-lg font-medium text-gray-900 mb-2">No Accounts Selected</h3>
-                <p className="text-gray-600 mb-4">Select email accounts to calculate sending volume.</p>
-                <button
-                  onClick={handleSelectAllAvailable}
-                  className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg transition-colors"
-                >
-                  Select All Available
-                </button>
+                <p className="text-gray-600 mb-4">Select email accounts above to calculate sending volume.</p>
               </div>
             )}
           </div>

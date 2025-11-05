@@ -20,13 +20,32 @@ export interface MarketingChannel {
   description: string;
 }
 
+export interface WarmupDetails {
+  status: string;
+  replyRate: number;
+  totalSentCount: number;
+  totalSpamCount: number;
+  isWarmupBlocked: boolean;
+  maxEmailPerDay: number;
+  warmupReputation: string;
+}
+
 export interface EmailAccount {
   id: string;
   email: string;
+  fromName?: string;
   status: 'available' | 'in_use' | 'suspended';
   dailyLimit: number;
   currentUsage: number;
   provider: string;
+  type?: 'SMTP' | 'IMAP' | 'OTHER';
+  isSmtpSuccess?: boolean;
+  isImapSuccess?: boolean;
+  smtpHost?: string;
+  smtpPort?: number;
+  createdAt?: string;
+  updatedAt?: string;
+  warmupDetails?: WarmupDetails;
   smartLeadId?: string;
   isSelected?: boolean;
 }
@@ -36,6 +55,14 @@ export interface EmailAccountSelection {
   totalDailyVolume: number;
   emailsPerICP: number;
   icpCount: number;
+}
+
+export interface PaginatedEmailAccountsResponse {
+  accounts: EmailAccount[];
+  total: number;
+  limit: number;
+  offset: number;
+  hasMore: boolean;
 }
 
 export interface EmailScript {
@@ -175,16 +202,37 @@ export interface CampaignData {
 export interface LeadDataObject {
   id: string;
   email: string;
-  firstName: string;
-  lastName: string;
-  companyName: string;
-  jobTitle: string;
-  location: string;
-  industry: string;
-  clientId: string;
-  agencyId: string;
+  name: string;
+  company: string;
+  phone: string;
   createdAt: string;
   updatedAt: string;
+  agencyId: string;
+  clientId: string;
+  firstName?: string;
+  lastName?: string;
+  fullName?: string;
+  title?: string;
+  headline?: string;
+  seniority?: string;
+  emailStatus?: string;
+  linkedinLink?: string;
+  isLikelyToEngage?: string;
+  leadCity?: string;
+  leadState?: string;
+  leadCountry?: string;
+  industry?: string;
+  employeeCount?: string;
+  departments?: string;
+  subdepartments?: string;
+  functions?: string;
+  cleanedCompanyName?: string;
+  companyWebsiteFull?: string;
+  companyWebsiteShort?: string;
+  companyBlogLink?: string;
+  companyTwitterLink?: string;
+  companyFacebookLink?: string;
+  companyLinkedinLink?: string;
 }
 
 export type EmailScriptDataObject = EmailScript;
@@ -345,4 +393,38 @@ export interface CampaignReviewResponse {
 export interface LaunchCampaignResponse {
   campaign: CampaignDataObject;  
   message: string; 
+}
+
+// Lead Upload Types
+export interface LeadUploadResponse {
+  message: string;
+  summary: {
+    imported: number;
+    duplicates: number;
+    invalid: number;
+    total: number;
+  };
+  leads: LeadDataObject[];
+}
+
+export interface LeadUploadFromS3Request {
+  bucket: string;
+  key: string;
+  clientId: string;
+  agencyId: string;
+  skipHeader?: boolean;
+}
+
+export interface LeadUploadStatus {
+  uploadId: string;
+  status: 'pending' | 'processing' | 'completed' | 'failed';
+  progress: number;
+  totalRows: number;
+  processed: number;
+  imported: number;
+  skipped: number;
+  duplicates: number;
+  errors: string[];
+  startedAt: string;
+  completedAt?: string;
 }

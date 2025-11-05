@@ -1,11 +1,12 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { ArrowLeft, CheckCircle, Building, FileText, Target, Calendar, Mail, Users, Loader2, Calculator, AlertCircle, Database, Rocket } from 'lucide-react';
+import { ArrowLeft, CheckCircle, Building, FileText, Target, Calendar, Mail, Users, Loader2, Calculator, AlertCircle, Database, Rocket, Upload, X } from 'lucide-react';
 import { campaignService } from '../../api/campaignService';
 import type { Client } from '../../types/client';
-import type { ScriptGenerationResponse, EmailAccount, CampaignData, CampaignReviewResponse, DataGapAnalysis, DataRequirementsResponse } from '../../types/campaign';
+import type { ScriptGenerationResponse, EmailAccount, CampaignData, CampaignReviewResponse, DataGapAnalysis, DataRequirementsResponse, LeadUploadResponse } from '../../types/campaign';
 import type { ICP } from '../../types/icp';
 import LoadingSpinner from '../../components/LoadingSpineer';
+import LeadUpload from '../../components/LeadUpload';
 
 const CampaignConfirmation = () => {
   const navigate = useNavigate();
@@ -20,6 +21,7 @@ const CampaignConfirmation = () => {
   const [campaignReview, setCampaignReview] = useState<CampaignReviewResponse | null>(null);
   const [dataGapAnalysis, setDataGapAnalysis] = useState<DataGapAnalysis | null>(null);
   const [dataRequirements, setDataRequirements] = useState<DataRequirementsResponse | null>(null);
+  const [showLeadUpload, setShowLeadUpload] = useState(false);
   
   const [loading, setLoading] = useState(true);
   const [calculatingNeeds, setCalculatingNeeds] = useState(false);
@@ -134,6 +136,16 @@ const CampaignConfirmation = () => {
       console.error('Error launching campaign:', err);
     } finally {
       setLaunching(false);
+    }
+  };
+
+  const handleLeadUploadComplete = async (response: LeadUploadResponse) => {
+    // Reload campaign review to update data availability
+    if (realCampaignId) {
+      await loadCampaignReview(realCampaignId);
+      if (icp) {
+        await handleAnalyzeDataGap();
+      }
     }
   };
 
@@ -515,11 +527,44 @@ const CampaignConfirmation = () => {
                     <span className="font-medium">Data requirements fully met!</span>
                   </div>
                 ) : (
-                  <div className="flex items-center gap-2 text-yellow-600 bg-yellow-50 rounded-lg p-3">
-                    <AlertCircle className="w-5 h-5" />
-                    <span className="font-medium">
-                      Additional data needed: {campaignReview.dataAvailability.stillNeeded.toLocaleString()} leads
-                    </span>
+                  <div className="space-y-3">
+                    <div className="flex items-center gap-2 text-yellow-600 bg-yellow-50 rounded-lg p-3">
+                      <AlertCircle className="w-5 h-5" />
+                      <span className="font-medium">
+                        Additional data needed: {campaignReview.dataAvailability.stillNeeded.toLocaleString()} leads
+                      </span>
+                    </div>
+                    {!showLeadUpload ? (
+                      <button
+                        type="button"
+                        onClick={() => setShowLeadUpload(true)}
+                        className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+                      >
+                        <Upload className="w-4 h-4" />
+                        Upload Leads (CSV or S3)
+                      </button>
+                    ) : (
+                      <div className="border border-gray-200 rounded-lg p-4 bg-gray-50">
+                        <div className="flex items-center justify-between mb-4">
+                          <h3 className="font-medium text-gray-900">Upload Leads</h3>
+                          <button
+                            type="button"
+                            onClick={() => setShowLeadUpload(false)}
+                            className="text-gray-500 hover:text-gray-700"
+                          >
+                            <X className="w-5 h-5" />
+                          </button>
+                        </div>
+                        {client && (
+                          <LeadUpload
+                            clientId={campaignData?.clientId || client.id}
+                            agencyId={client.agencyId}
+                            onUploadComplete={handleLeadUploadComplete}
+                            onError={(err) => setError(err)}
+                          />
+                        )}
+                      </div>
+                    )}
                   </div>
                 )}
 

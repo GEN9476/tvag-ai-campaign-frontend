@@ -16,7 +16,8 @@ import type {
   CampaignReviewResponse,
   LaunchCampaignResponse,
   SmartLeadSearchCriteria,
-  SmartLeadSearchResult
+  SmartLeadSearchResult,
+  PaginatedEmailAccountsResponse
 } from '../types/campaign';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000/api';
@@ -29,6 +30,21 @@ const campaignApi = axios.create({
 });
 
 campaignApi.interceptors.request.use((config) => {
+  const token = localStorage.getItem('jwt');
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+  return config;
+});
+
+const smartLeadApi = axios.create({
+  baseURL: `${API_BASE_URL}/smartlead`,
+  headers: {
+    'Content-Type': 'application/json',
+  },
+});
+
+smartLeadApi.interceptors.request.use((config) => {
   const token = localStorage.getItem('jwt');
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
@@ -96,86 +112,87 @@ export const campaignService = {
   },
 
   
-  async getSmartLeadAccounts(): Promise<EmailAccount[]> {
+  async getSmartLeadAccounts(options?: {
+    limit?: number;
+    offset?: number;
+  }): Promise<PaginatedEmailAccountsResponse> {
+    const params = new URLSearchParams();
+    if (options?.limit) params.append('limit', options.limit.toString());
+    if (options?.offset) params.append('offset', options.offset.toString());
     
-    return new Promise((resolve) => {
-      setTimeout(() => {
-        resolve([
-          {
-            id: '1',
-            email: 'john.doe@company.com',
-            status: 'available',
-            dailyLimit: 20,
-            currentUsage: 0,
-            provider: 'SmartLead',
-            smartLeadId: 'sl_001'
-          },
-          {
-            id: '2',
-            email: 'jane.smith@company.com',
-            status: 'available',
-            dailyLimit: 20,
-            currentUsage: 0,
-            provider: 'SmartLead',
-            smartLeadId: 'sl_002'
-          },
-          {
-            id: '3',
-            email: 'mike.wilson@company.com',
-            status: 'available',
-            dailyLimit: 20,
-            currentUsage: 0,
-            provider: 'SmartLead',
-            smartLeadId: 'sl_003'
-          },
-          {
-            id: '4',
-            email: 'sarah.jones@company.com',
-            status: 'in_use',
-            dailyLimit: 20,
-            currentUsage: 15,
-            provider: 'SmartLead',
-            smartLeadId: 'sl_004'
-          },
-          {
-            id: '5',
-            email: 'david.brown@company.com',
-            status: 'available',
-            dailyLimit: 20,
-            currentUsage: 0,
-            provider: 'SmartLead',
-            smartLeadId: 'sl_005'
-          },
-          {
-            id: '6',
-            email: 'lisa.davis@company.com',
-            status: 'suspended',
-            dailyLimit: 20,
-            currentUsage: 0,
-            provider: 'SmartLead',
-            smartLeadId: 'sl_006'
-          },
-          {
-            id: '7',
-            email: 'tom.miller@company.com',
-            status: 'available',
-            dailyLimit: 20,
-            currentUsage: 0,
-            provider: 'SmartLead',
-            smartLeadId: 'sl_007'
-          },
-          {
-            id: '8',
-            email: 'amy.garcia@company.com',
-            status: 'available',
-            dailyLimit: 20,
-            currentUsage: 0,
-            provider: 'SmartLead',
-            smartLeadId: 'sl_008'
-          }
-        ]);
-      }, 500);
-    });
+    const queryString = params.toString();
+    const url = `/email-accounts${queryString ? `?${queryString}` : ''}`;
+    const response = await smartLeadApi.get(url);
+    
+    let emailAccounts: any[] = [];
+    let total = 0;
+    let limit = options?.limit || 50;
+    let offset = options?.offset || 0;
+    
+    const data = response.data;
+    
+    const mapAccount = (account: any): EmailAccount => {
+    
+      return {
+        ...account,
+        id: String(account.id || 0),
+        smartLeadId: account.id ? String(account.id) : account.smartLeadId ? String(account.smartLeadId) : undefined
+      };
+    };
+    
+    
+    const applyPagination = (accounts: any[], currentOffset: number = offset, currentLimit: number = limit): any[] => {
+    
+      const requestedLimit = options?.limit || currentLimit;
+      const requestedOffset = options?.offset || currentOffset;
+      
+    
+      if (requestedLimit && accounts.length > requestedLimit) {
+        return accounts.slice(requestedOffset, requestedOffset + requestedLimit);
+      }
+      
+      return accounts;
+    };
+    
+    //
+    if (Array.isArray(data)) {
+      
+      const allAccounts = data.map(mapAccount);
+      total = allAccounts.length;
+      emailAccounts = applyPagination(allAccounts, offset, limit);
+    } else if (data.email_accounts && Array.isArray(data.email_accounts)) {
+      const mappedAccounts = data.email_accounts.map(mapAccount);
+      total = data.total || mappedAccounts.length;
+      const currentLimit = data.limit || limit;
+      const currentOffset = data.offset !== undefined ? data.offset : offset;
+      limit = currentLimit;
+      offset = currentOffset;
+      emailAccounts = applyPagination(mappedAccounts, currentOffset, currentLimit);
+    } else if (data.data && Array.isArray(data.data)) {
+      const mappedAccounts = data.data.map(mapAccount);
+      total = data.total || mappedAccounts.length;
+      const currentLimit = data.limit || limit;
+      const currentOffset = data.offset !== undefined ? data.offset : offset;
+      limit = currentLimit;
+      offset = currentOffset;
+      emailAccounts = applyPagination(mappedAccounts, currentOffset, currentLimit);
+    } else if (data.accounts && Array.isArray(data.accounts)) {
+      const mappedAccounts = data.accounts.map(mapAccount);
+      total = data.total || mappedAccounts.length;
+      const currentLimit = data.limit || limit;
+      const currentOffset = data.offset !== undefined ? data.offset : offset;
+      limit = currentLimit;
+      offset = currentOffset;
+      emailAccounts = applyPagination(mappedAccounts, currentOffset, currentLimit);
+    }
+    
+    return {
+      accounts: emailAccounts,
+      total: total,
+      limit: limit,
+      offset: offset,
+      hasMore: (offset + emailAccounts.length) < total
+    };
   },
 
   calculateEmailVolume(selectedAccounts: EmailAccount[], icpCount: number): EmailAccountSelection {
