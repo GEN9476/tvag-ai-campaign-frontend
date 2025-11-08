@@ -17,6 +17,7 @@ const EmailAccountSelection = () => {
   const [volumeCalculation, setVolumeCalculation] = useState<EmailAccountSelection | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
+  const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pagination, setPagination] = useState({
     total: 0,
@@ -129,20 +130,46 @@ const EmailAccountSelection = () => {
     setVolumeCalculation(null);
   };
 
-  const handleContinue = () => {
+  const handleContinue = async () => {
     if (selectedAccounts.length === 0) {
       setError('Please select at least one email account');
       return;
     }
 
-    navigate('/campaigns/new/script', {
-      state: {
-        campaignData,
-        campaignId: realCampaignId,
-        selectedEmailAccounts: selectedAccounts,
-        volumeCalculation
-      }
-    });
+    if (!realCampaignId) {
+      setError('Campaign ID is missing');
+      return;
+    }
+
+    try {
+      setSaving(true);
+      setError(null);
+      
+      const emailAccounts = selectedAccounts.map(acc => ({
+        emailAccountId: Number(acc.id),
+        fromName: acc.fromName,
+        email: acc.email
+      }));
+      
+      await campaignService.assignEmailAccounts({
+        campaignId: String(realCampaignId),
+        emailAccounts
+      });
+      
+      navigate('/campaigns/new/script', {
+        state: {
+          campaignData,
+          campaignId: realCampaignId,
+          selectedEmailAccounts: selectedAccounts,
+          volumeCalculation
+        }
+      });
+    } catch (err: any) {
+      setError(err?.response?.data?.message || 'Failed to assign email accounts to campaign');
+      console.error('Error assigning email accounts:', err);
+    } finally {
+      setSaving(false);
+    }
   };
 
   const getStatusColor = (status: string) => {
@@ -391,10 +418,11 @@ const EmailAccountSelection = () => {
         </button>
         <button
           onClick={handleContinue}
-          disabled={selectedAccounts.length === 0}
+          disabled={selectedAccounts.length === 0 || saving}
           className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 transition-colors"
         >
-          Continue to Script Generation
+          {saving && <Loader2 className="w-4 h-4 animate-spin" />}
+          {saving ? 'Saving...' : 'Continue to Script Generation'}
         </button>
       </div>
     </div>

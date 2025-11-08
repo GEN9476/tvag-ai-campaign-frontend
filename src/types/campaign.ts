@@ -395,7 +395,30 @@ export interface LaunchCampaignResponse {
   message: string; 
 }
 
-// Lead Upload Types
+export interface CampaignEmailAccount {
+  id: string;
+  campaign_id: string;
+  email_account_id: number;
+  email: string | null;
+  from_name: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface AssignEmailAccountsRequest {
+  campaignId: string;
+  emailAccounts: Array<{
+    emailAccountId: number;
+    fromName?: string;
+    email?: string;
+  }>;
+}
+
+export interface AssignEmailAccountsResponse {
+  accounts: CampaignEmailAccount[];
+  count: number;
+}
+
 export interface LeadUploadResponse {
   message: string;
   summary: {

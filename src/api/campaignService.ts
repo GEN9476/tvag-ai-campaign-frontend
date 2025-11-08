@@ -17,7 +17,10 @@ import type {
   LaunchCampaignResponse,
   SmartLeadSearchCriteria,
   SmartLeadSearchResult,
-  PaginatedEmailAccountsResponse
+  PaginatedEmailAccountsResponse,
+  CampaignEmailAccount,
+  AssignEmailAccountsRequest,
+  AssignEmailAccountsResponse
 } from '../types/campaign';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000/api';
@@ -45,6 +48,21 @@ const smartLeadApi = axios.create({
 });
 
 smartLeadApi.interceptors.request.use((config) => {
+  const token = localStorage.getItem('jwt');
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+  return config;
+});
+
+const campaignEmailAccountApi = axios.create({
+  baseURL: `${API_BASE_URL}/campaign_email_accounts`,
+  headers: {
+    'Content-Type': 'application/json',
+  },
+});
+
+campaignEmailAccountApi.interceptors.request.use((config) => {
   const token = localStorage.getItem('jwt');
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
@@ -207,10 +225,7 @@ export const campaignService = {
       icpCount
     };
   },
-
- 
-
- 
+   
   async calculateDataNeeds(
     campaignId: string,
     constraints: {
@@ -251,5 +266,25 @@ export const campaignService = {
   async searchSmartLead(criteria: SmartLeadSearchCriteria & { description?: string }): Promise<SmartLeadSearchResult> {
     const response = await campaignApi.post('/search-smartlead', criteria);
     return response.data.result as SmartLeadSearchResult;
+  },
+  async assignEmailAccounts(
+    request: AssignEmailAccountsRequest
+  ): Promise<AssignEmailAccountsResponse> {
+    const response = await campaignEmailAccountApi.post('/', request);
+    return response.data as AssignEmailAccountsResponse;
+  },
+
+  async getCampaignEmailAccounts(): Promise<CampaignEmailAccount[]> {
+    const response = await campaignEmailAccountApi.get('/');
+    return response.data.accounts || response.data || [];
+  },
+
+  async getCampaignEmailAccount(id: string): Promise<CampaignEmailAccount> {
+    const response = await campaignEmailAccountApi.get(`/${id}`);
+    return response.data.account || response.data;
+  },
+
+  async removeCampaignEmailAccount(id: string): Promise<void> {
+    await campaignEmailAccountApi.delete(`/${id}`);
   },
 };
