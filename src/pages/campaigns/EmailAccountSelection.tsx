@@ -102,25 +102,20 @@ const EmailAccountSelection = () => {
 
     setSelectedAccounts(prev => {
       const isSelected = prev.some(acc => acc.id === account.id);
-      
-      if (isSelected) {
-        return prev.filter(acc => acc.id !== account.id);
-      } else {
-        return [...prev, { ...account, isSelected: true }];
-      }
+      return isSelected
+        ? prev.filter(acc => acc.id !== account.id)
+        : [...prev, { ...account, isSelected: true }];
     });
-    
   };
 
-  const handleSelectAllAvailable = async () => {
-    
-    const availableAccounts = emailAccounts.filter(account => account.status === 'available');
-    const newSelectedAccounts = availableAccounts.map(acc => ({ ...acc, isSelected: true }));
-    
+  const handleSelectAllAvailable = () => {
+    const availableAccounts = emailAccounts
+      .filter(account => account.status === 'available')
+      .map(acc => ({ ...acc, isSelected: true }));
     
     setSelectedAccounts(prev => {
       const existingIds = new Set(prev.map(acc => acc.id));
-      const uniqueNew = newSelectedAccounts.filter(acc => !existingIds.has(acc.id));
+      const uniqueNew = availableAccounts.filter(acc => !existingIds.has(acc.id));
       return [...prev, ...uniqueNew];
     });
   };

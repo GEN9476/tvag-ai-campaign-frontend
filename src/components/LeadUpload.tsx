@@ -28,17 +28,20 @@ const LeadUpload = ({ clientId, agencyId, onUploadComplete, onError }: LeadUploa
   
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  const isValidCSVFile = (file: File): boolean => {
+    return (
+      file.name.toLowerCase().endsWith('.csv') ||
+      file.type === 'text/csv' ||
+      file.type === 'application/vnd.ms-excel' ||
+      file.type === 'text/plain' ||
+      file.type === ''
+    );
+  };
+
   const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (file) {
-      const isValidCSV = 
-        file.name.toLowerCase().endsWith('.csv') ||
-        file.type === 'text/csv' ||
-        file.type === 'application/vnd.ms-excel' ||
-        file.type === 'text/plain' ||
-        file.type === '';
-      
-      if (isValidCSV) {
+      if (isValidCSVFile(file)) {
         setSelectedFile(file);
         setError(null);
       } else {
@@ -55,14 +58,7 @@ const LeadUpload = ({ clientId, agencyId, onUploadComplete, onError }: LeadUploa
     event.preventDefault();
     const file = event.dataTransfer.files[0];
     if (file) {
-      const isValidCSV = 
-        file.name.toLowerCase().endsWith('.csv') ||
-        file.type === 'text/csv' ||
-        file.type === 'application/vnd.ms-excel' ||
-        file.type === 'text/plain' ||
-        file.type === '';
-      
-      if (isValidCSV) {
+      if (isValidCSVFile(file)) {
         setSelectedFile(file);
         setError(null);
       } else {
