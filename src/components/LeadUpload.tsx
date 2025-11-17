@@ -247,7 +247,6 @@ const LeadUpload = ({ clientId, agencyId, onUploadComplete, onError }: LeadUploa
         </div>
       )}
 
-      {/* S3 Upload Mode */}
       {uploadMode === 's3' && (
         <div className="space-y-4">
           <div className="bg-blue-50 p-4 rounded-lg">
@@ -301,8 +300,6 @@ const LeadUpload = ({ clientId, agencyId, onUploadComplete, onError }: LeadUploa
           </div>
         </div>
       )}
-
-      {/* Error Display */}
       {error && (
         <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg flex items-start gap-2">
           <AlertCircle className="w-5 h-5 flex-shrink-0 mt-0.5" />
@@ -313,7 +310,6 @@ const LeadUpload = ({ clientId, agencyId, onUploadComplete, onError }: LeadUploa
         </div>
       )}
 
-      {/* Upload Result */}
       {uploadResult && (
         <div className="bg-green-50 border border-green-200 rounded-lg p-4">
           <div className="flex items-start gap-2 mb-3">

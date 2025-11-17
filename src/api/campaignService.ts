@@ -20,7 +20,11 @@ import type {
   PaginatedEmailAccountsResponse,
   CampaignEmailAccount,
   AssignEmailAccountsRequest,
-  AssignEmailAccountsResponse
+  AssignEmailAccountsResponse,
+  CampaignStatistics,
+  CampaignStatisticsOptions,
+  CampaignAnalytics,
+  CampaignAnalyticsByDate
 } from '../types/campaign';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000/api';
@@ -286,5 +290,41 @@ export const campaignService = {
 
   async removeCampaignEmailAccount(id: string): Promise<void> {
     await campaignEmailAccountApi.delete(`/${id}`);
+  },
+
+  async getCampaignStatistics(
+    campaignId: string,
+    options?: CampaignStatisticsOptions
+  ): Promise<CampaignStatistics> {
+    const params = new URLSearchParams();
+    if (options?.offset !== undefined) params.append('offset', options.offset.toString());
+    if (options?.limit !== undefined) params.append('limit', options.limit.toString());
+    if (options?.email_sequence_number !== undefined) {
+      params.append('email_sequence_number', options.email_sequence_number.toString());
+    }
+    if (options?.email_status) params.append('email_status', options.email_status);
+
+    const queryString = params.toString();
+    const url = `campaigns/${campaignId}/statistics${queryString ? `?${queryString}` : ''}`;
+    const response = await smartLeadApi.get(url);
+    return response.data as CampaignStatistics;
+  },
+
+  async getCampaignAnalytics(campaignId: string): Promise<CampaignAnalytics> {
+    const response = await smartLeadApi.get(`campaigns/${campaignId}/analytics`);
+    return response.data as CampaignAnalytics;
+  },
+
+  async getCampaignAnalyticsByDate(
+    campaignId: string,
+    startDate: string,
+    endDate: string
+  ): Promise<CampaignAnalyticsByDate> {
+    const params = new URLSearchParams();
+    params.append('start_date', startDate);
+    params.append('end_date', endDate);
+    
+    const response = await smartLeadApi.get(`campaigns/${campaignId}/analytics-by-date?${params.toString()}`);
+    return response.data as CampaignAnalyticsByDate;
   },
 };

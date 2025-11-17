@@ -451,3 +451,98 @@ export interface LeadUploadStatus {
   startedAt: string;
   completedAt?: string;
 }
+
+// Campaign Statistics & Analytics Types
+export interface CampaignStatisticsData {
+  lead_name: string;
+  lead_email: string;
+  lead_category: string | null;
+  sequence_number: number;
+  email_campaign_seq_id: number;
+  seq_variant_id: number;
+  email_subject: string;
+  email_message: string;
+  sent_time: string;
+  open_time: string | null;
+  click_time: string | null;
+  reply_time: string | null;
+  open_count: number;
+  click_count: number;
+  is_unsubscribed: boolean;
+  is_bounced: boolean;
+}
+
+export interface CampaignStatistics {
+  total_stats: string;
+  data: CampaignStatisticsData[];
+  offset: number;
+  limit: number;
+}
+
+export interface CampaignAnalyticsTag {
+  id: number;
+  name: string;
+  color: string;
+}
+
+export interface CampaignLeadStats {
+  total: number;
+  blocked: number;
+  stopped: number;
+  completed: number;
+  inprogress: number;
+  notStarted: number;
+}
+
+export interface CampaignAnalytics {
+  id: number;
+  user_id: number;
+  created_at: string;
+  status: string;
+  name: string;
+  sent_count: string;
+  open_count: string;
+  click_count: string;
+  reply_count: string;
+  block_count: string;
+  total_count: string;
+  drafted_count: string;
+  bounce_count: string;
+  unsubscribed_count: string;
+  sequence_count: string;
+  tags: CampaignAnalyticsTag[];
+  unique_open_count: string;
+  unique_click_count: string;
+  unique_sent_count: string;
+  client_id: number | null;
+  client_name: string | null;
+  client_email: string | null;
+  parent_campaign_id: number | null;
+  campaign_lead_stats: CampaignLeadStats;
+}
+
+export interface CampaignAnalyticsByDate {
+  id: number;
+  user_id: number;
+  created_at: string;
+  status: string;
+  name: string;
+  start_date: string;
+  end_date: string;
+  sent_count: string;
+  open_count: string;
+  click_count: string;
+  reply_count: string;
+  block_count: string;
+  total_count: string;
+  drafted_count: string;
+  bounce_count: string;
+  unsubscribed_count: string;
+}
+
+export interface CampaignStatisticsOptions {
+  offset?: number;
+  limit?: number;
+  email_sequence_number?: number;
+  email_status?: 'opened' | 'clicked' | 'replied' | 'unsubscribed' | 'bounced';
+}
